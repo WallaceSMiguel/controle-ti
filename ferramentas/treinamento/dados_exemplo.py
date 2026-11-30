@@ -43,3 +43,9 @@ d={"tipo":"completo","unidade_id":un["Barra"],"nome":"Carlos Mendes","cpf":"123.
    "acessos":[{"cofre_id":cid,"sistema":"","usuario":"CARLOS.MENDES","detalhe":"","usar_cofre":True},{"sid":"email","sistema":"E-mail corporativo","usuario":"carlos.mendes@valorizacao.com","senha":"Mail#Carl0s"}]}
 r=cli.post("/termos/novo",json={"dados":d},headers={"X-CSRF-Token":csrf_de(cli)}); print(r.status_code, r.get_json())
 print(con.execute("select count(*) from equipamentos").fetchone(), con.execute("select count(*) from cofre").fetchone())
+# segundo termo, da unidade Faros (mostra a logo da Faros)
+d2 = dict(d, unidade_id=un["Faros"], nome="Juliana Faria", cpf="987.654.321-00", setor="Atendimento",
+          itens=[{"equipamento_id": ids["VAL-0201"], "item": "", "serie": "", "qtd": 1, "estado": "Bom", "obs": "com carregador"}],
+          acessos=[{"sid": "email", "sistema": "E-mail corporativo", "usuario": "juliana.faria@faros.com", "senha": "Mail#Jul1ana"}])
+r = cli.post("/termos/novo", json={"dados": d2}, headers={"X-CSRF-Token": csrf_de(cli)}); print(r.status_code, r.get_json())
+

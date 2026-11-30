@@ -4,8 +4,8 @@ Material para quem vai começar a usar o sistema. Todas as telas usam **dados fi
 
 | Arquivo | O que é |
 |---|---|
-| [Guia-Controle-TI.mp4](Guia-Controle-TI.mp4) | Vídeo de 1 min 23 s, 11 passos, texto na tela (sem narração) |
-| [Guia-Controle-TI.pptx](Guia-Controle-TI.pptx) | Apresentação editável (13 slides, com anotações do apresentador) |
+| [Guia-Controle-TI.mp4](Guia-Controle-TI.mp4) | Vídeo de 1 min 30 s, 12 passos, texto na tela (sem narração) |
+| [Guia-Controle-TI.pptx](Guia-Controle-TI.pptx) | Apresentação editável (14 slides, com anotações do apresentador) |
 | [Guia-Controle-TI.pdf](Guia-Controle-TI.pdf) | A mesma apresentação em PDF |
 | [guia/index.html](guia/index.html) | Guia online: vídeo, passo a passo com as telas e links para baixar |
 | [email-acesso/gerador.html](email-acesso/gerador.html) | Gerador do e-mail de acesso para novos usuários |
@@ -20,9 +20,10 @@ Material para quem vai começar a usar o sistema. Todas as telas usam **dados fi
 6. Detalhes do equipamento
 7. Cadastrar equipamento (msinfo32)
 8. Montar um termo de responsabilidade
-9. Imprimir e acompanhar o termo
-10. Cofre de senhas
-11. Sair com segurança
+9. Termos da Faros (logo e cores da Faros)
+10. Imprimir e acompanhar o termo
+11. Cofre de senhas
+12. Sair com segurança
 
 ## E-mail de acesso
 
@@ -43,6 +44,8 @@ node caixas.js                   # posição dos destaques -> caixas.json
 node quadros.js full             # quadros animados do vídeo
 python montar_video.py           # Guia-Controle-TI.mp4
 node apresentacao.js             # Guia-Controle-TI.pptx
+python guia.py repo              # docs/treinamento/guia/index.html
+python guia.py artefato          # versão para publicar como artefato
 ```
 
 Os textos de cada passo ficam em `slides.json`; mude ali e gere de novo. Copie os arquivos gerados para esta pasta.

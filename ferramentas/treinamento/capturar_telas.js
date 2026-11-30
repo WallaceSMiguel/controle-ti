@@ -14,6 +14,7 @@ await p.goto(B+'/estoque/5');await S('08-equipamento-detalhe');
 await p.goto(B+'/estoque/novo');await S('09-equipamento-novo');
 await p.goto(B+'/termos');await S('10-termos');
 await p.goto(B+'/termos/novo');await p.waitForTimeout(800);await S('11-termo-novo');
+await p.goto(B+'/termos/2/editar');await p.waitForTimeout(800);await S('11b-termo-faros');
 await p.goto(B+'/termos/1');await S('12-termo-detalhe');
 await p.goto(B+'/cofre');await S('13-cofre');
 const rv=await p.$('button[data-revelar], .revelar, button:has-text("Mostrar"), button:has-text("Ver")');console.log('revelar',!!rv);
