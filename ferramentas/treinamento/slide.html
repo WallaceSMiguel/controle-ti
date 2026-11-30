@@ -1,0 +1,55 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1920px;height:1080px;overflow:hidden}
+body{font-family:Inter,sans-serif;background:#14161b;color:#fff;position:relative}
+.glow{position:absolute;inset:0;background:radial-gradient(900px 600px at 0% 100%,rgba(240,78,15,.28),transparent 60%),radial-gradient(700px 500px at 100% 0%,rgba(240,78,15,.12),transparent 60%)}
+.marca{position:absolute;left:90px;top:70px;display:flex;align-items:center;gap:18px;font-family:'Inter Display',Inter;font-weight:700;font-size:28px}
+.marca img{width:54px;height:54px}.marca small{display:block;font-weight:500;font-size:18px;color:#9aa0aa;border-top:3px solid #f04e0f;padding-top:4px;margin-top:4px}
+.esq{position:absolute;left:90px;top:210px;width:560px}
+.passo{color:#ff6a2b;font-weight:700;font-size:24px;letter-spacing:.02em;margin-bottom:22px}
+h1{font-family:'Inter Display',Inter;font-weight:800;font-size:68px;line-height:1.04;margin-bottom:28px}
+p.txt{font-size:29px;line-height:1.45;color:#c9cdd4;margin-bottom:34px}
+ul{list-style:none;padding:0}
+li{display:flex;gap:18px;align-items:flex-start;font-size:26px;line-height:1.35;color:#eef0f3;margin-bottom:20px}
+li i{flex:none;width:34px;height:34px;border-radius:50%;background:#f04e0f;display:grid;place-items:center;margin-top:1px}
+li i:after{content:"";width:12px;height:7px;border-left:3px solid #fff;border-bottom:3px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.jan{position:absolute;left:690px;top:170px;width:1160px;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 40px 90px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08)}
+.barra{height:44px;background:#e9ebef;display:flex;align-items:center;gap:9px;padding:0 18px}
+.barra b{width:13px;height:13px;border-radius:50%;background:#c8ccd3}.barra b:nth-child(1){background:#ff5f57}.barra b:nth-child(2){background:#febc2e}.barra b:nth-child(3){background:#28c840}
+.barra span{margin-left:18px;flex:1;background:#fff;border-radius:8px;height:28px;font-size:16px;color:#555;display:flex;align-items:center;padding:0 14px}
+.tela{position:relative;width:1160px;height:693px;overflow:hidden}
+.tela img{width:1160px;display:block}
+.anel{position:absolute;border:5px solid #ff5a1a;border-radius:14px;box-shadow:0 0 0 8px rgba(255,90,26,.25),0 0 40px rgba(255,90,26,.6)}
+.prog{position:absolute;left:0;bottom:0;height:8px;background:#f04e0f}
+.rod{position:absolute;left:90px;bottom:48px;font-size:20px;color:#7d838e}
+.capa{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.capa .logo{background:#f7f7f7;border-radius:24px;padding:34px 54px;margin-bottom:60px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.capa .logo img{width:620px;display:block}
+.capa h1{font-size:96px;margin-bottom:22px}.capa p{font-size:36px;color:#c9cdd4}
+.capa .url{margin-top:44px;font-size:28px;color:#ff6a2b;font-weight:600}
+@keyframes sobe{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes entra{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}
+@keyframes anel{0%{opacity:0;transform:scale(1.25)}60%{opacity:1;transform:scale(.97)}100%{opacity:1;transform:scale(1)}}
+@keyframes cresce{from{width:var(--de)}to{width:var(--ate)}}
+.a1{animation:sobe .8s cubic-bezier(.2,.8,.2,1) both}
+.e{animation:entra .6s cubic-bezier(.2,.8,.2,1) both}
+.anel{animation:anel .6s ease-out both}
+.prog{animation:cresce .9s ease-out both}
+</style></head><body><div class="glow"></div><div id="raiz"></div>
+<script>
+const P=new URLSearchParams(location.search);const S=JSON.parse(decodeURIComponent(P.get('d')));
+const r=document.getElementById('raiz');const d=(el,s)=>{el.style.animationDelay=s+'s';return el};
+if(S.tipo){
+ r.innerHTML=`<div class="capa"><div class="logo a1"><img src="logo-valorizacao.png"></div><h1 class="e">${S.titulo}</h1><p class="e">${S.texto}</p>${S.tipo==='capa'?'<div class="url e">valorizacaocontroleti.pythonanywhere.com</div>':''}</div>`;
+ const es=r.querySelectorAll('.e');es.forEach((e,i)=>d(e,.35+i*.15));
+}else{
+ const k=1160/1440;
+ let anel='';if(S.box){const b=S.box,pd=10;anel=`<div class="anel" style="left:${b.x*k-pd}px;top:${b.y*k-pd}px;width:${b.width*k+2*pd}px;height:${b.height*k+2*pd}px"></div>`}
+ r.innerHTML=`<div class="marca"><img src="logo.svg"><div>Valorização<small>Controle de TI</small></div></div>
+ <div class="esq"><div class="passo e">Passo ${S.n} de ${S.total}</div><h1 class="e">${S.titulo}</h1><p class="txt e">${S.texto}</p><ul>${(S.pontos||[]).map(t=>`<li class="e"><i></i><span>${t}</span></li>`).join('')}</ul></div>
+ <div class="jan a1"><div class="barra"><b></b><b></b><b></b><span>valorizacaocontroleti.pythonanywhere.com</span></div><div class="tela"><img src="telas/${S.tela}.png">${anel}</div></div>
+ <div class="prog" style="--de:${(S.n-1)/S.total*100}%;--ate:${S.n/S.total*100}%"></div>`;
+ r.querySelectorAll('.e').forEach((e,i)=>d(e,.15+i*.12));
+ const a=r.querySelector('.anel');if(a)d(a,1.0);
+}
+</script></body></html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guia do Controle TI</title>
+<style>
+/* VOICE: acolhedor e direto, para quem nunca usou o sistema
+   IDEA: manual de boas-vindas da empresa, passo a passo
+   PICTURE: o vídeo no topo e uma tela real em cada passo
+   COLOUR and TYPE: grafite #14161b e laranja Valorização #f04e0f; Inter/Arial
+   LAYOUT: faixa escura com vídeo, índice, passos alternando texto e tela */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#1d2025,#eceef1);--mut:light-dark(#555b65,#aab0ba);--panel:light-dark(#f3f4f6,#1c1f24);--line:light-dark(#e2e4e8,#2c3037);--ac:#f04e0f;--ac2:light-dark(#c63d06,#ff7a40)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,Arial,Helvetica,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.top{background:#14161b;color:#fff;background-image:radial-gradient(900px 500px at 0% 100%,rgba(240,78,15,.30),transparent 60%)}
+.in{max-width:1180px;margin:0 auto}
+.marca{display:inline-block;background:#f7f7f7;border-radius:12px;padding:10px 16px;margin-bottom:26px}.marca img{width:220px;display:block;height:auto}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,48px);align-items:center}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 16px;text-wrap:balance}
+.hero p{color:#c9cdd4;margin:0 0 22px;font-size:18px}
+.acesso{display:inline-block;background:var(--ac);color:#fff;font-weight:700;text-decoration:none;padding:13px 22px;border-radius:8px;min-height:44px}
+.dl{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.dl a{color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:10px 16px;text-decoration:none;font-weight:600;font-size:15px;min-height:44px;display:inline-flex;align-items:center}
+.dl a:hover,.acesso:hover{filter:brightness(1.1)}
+a:focus-visible{outline:3px solid #ffb38f;outline-offset:2px}
+video{width:100%;border-radius:14px;box-shadow:0 30px 70px rgba(0,0,0,.5);display:block;background:#000;aspect-ratio:16/9}
+.idx{border-bottom:1px solid var(--line);background:var(--bg)}
+.scroll{display:flex;gap:8px;overflow-x:auto;max-width:1180px;margin:0 auto;padding:12px max(5vw,16px)}
+.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:8px 12px;border-radius:999px;background:var(--panel)}
+.scroll a:hover{color:var(--ac2)}
+@media(min-width:900px){.idx{position:sticky;top:0;z-index:2}}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.passo{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(20px,4vw,48px);align-items:center;max-width:1180px;margin:0 auto;padding:clamp(28px,4vw,56px) max(5vw,16px);border-bottom:1px solid var(--line)}
+.passo:nth-child(even) .txt{order:2}
+.n{color:var(--ac2);font-weight:700;font-size:15px}
+h2{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:6px 0 12px}
+.passo p{color:var(--mut);margin:0 0 14px}
+ul{list-style:none;padding:0;margin:0}
+li{position:relative;padding-left:32px;margin:0 0 10px}
+li:before{content:"";position:absolute;left:0;top:3px;width:20px;height:20px;border-radius:50%;background:var(--ac)}
+li:after{content:"";position:absolute;left:6px;top:8px;width:8px;height:4px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg)}
+figure{margin:0;border-radius:12px;overflow:hidden;border:1px solid var(--line);box-shadow:0 14px 40px rgba(0,0,0,.12)}
+figure img{width:100%;height:auto;display:block}
+.fim{background:var(--panel)}
+.fim h2{margin-top:0}
+.dicas{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:18px}
+.dicas div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.dicas strong{display:block;margin-bottom:4px}
+.nota{font-size:13px;color:var(--mut);margin-top:22px}
+@media(max-width:800px){.hero,.passo{grid-template-columns:minmax(0,1fr)}.passo:nth-child(even) .txt{order:0}}
+</style></head><body>
+<header class="band top"><div class="in">
+<div class="marca"><img src="img/logo-valorizacao.png" alt="Valorização Assessoria Contábil" width="440" height="123"></div>
+<div class="hero"><div>
+<h1>Bem-vindo ao Controle TI</h1>
+<p>Assista ao vídeo de 1 minuto e 23 segundos ou siga os passos abaixo. Em poucos minutos você entra no sistema, cria a sua senha e aprende a usar as telas principais.</p>
+<a class="acesso" href="https://valorizacaocontroleti.pythonanywhere.com/login">Acessar o Controle TI</a>
+<div class="dl"><a href="../Guia-Controle-TI.mp4">Baixar o vídeo (MP4)</a><a href="../Guia-Controle-TI.pptx">Baixar a apresentação (PowerPoint)</a><a href="../Guia-Controle-TI.pdf">Baixar em PDF</a></div>
+</div>
+<video controls preload="metadata" poster="img/capa-video.jpg" src="../Guia-Controle-TI.mp4"></video>
+</div></div></header>
+<nav class="idx" aria-label="Passos"><div class="scroll"><a href="#passo-1">1. O que é o Controle TI</a><a href="#passo-2">2. Entre no sistema</a><a href="#passo-3">3. Crie a sua senha</a><a href="#passo-4">4. Conheça o Painel</a><a href="#passo-5">5. Encontre um equipamento</a><a href="#passo-6">6. Veja os detalhes</a><a href="#passo-7">7. Cadastre um equipamento</a><a href="#passo-8">8. Monte um termo</a><a href="#passo-9">9. Imprima e acompanhe</a><a href="#passo-10">10. Use o cofre de senhas</a><a href="#passo-11">11. Saia com segurança</a></div></nav>
+<main><section class="passo" id="passo-1">
+<div class="txt"><span class="n">Passo 1 de 11</span><h2>O que é o Controle TI</h2><p>Um só lugar para os equipamentos da Valorização, os termos de responsabilidade e o cofre de senhas dos sistemas.</p><ul><li>Equipamentos das três unidades</li><li>Termos com pré-visualização</li><li>Senhas guardadas com criptografia</li></ul></div>
+<figure><img src="img/05-painel.jpg" alt="Tela do Controle TI: O que é o Controle TI" loading="lazy" width="1440" height="860"></figure></section><section class="passo" id="passo-2">
+<div class="txt"><span class="n">Passo 2 de 11</span><h2>Entre no sistema</h2><p>Abra o endereço que você recebeu por e-mail e digite seu usuário e a senha provisória.</p><ul><li>valorizacaocontroleti.pythonanywhere.com</li><li>Usuário e senha do e-mail de acesso</li><li>Clique em Entrar</li></ul></div>
+<figure><img src="img/02-login-preenchido.jpg" alt="Tela do Controle TI: Entre no sistema" loading="lazy" width="1440" height="860"></figure></section><section class="passo" id="passo-3">
+<div class="txt"><span class="n">Passo 3 de 11</span><h2>Crie a sua senha</h2><p>No primeiro acesso o sistema pede uma senha nova, só sua.</p><ul><li>Em Senha atual, digite a senha provisória</li><li>Crie uma senha com no mínimo 8 caracteres</li><li>Confirme e clique em Salvar nova senha</li></ul></div>
+<figure><img src="img/04-trocar-senha-preenchido.jpg" alt="Tela do Controle TI: Crie a sua senha" loading="lazy" width="1440" height="860"></figure></section><section class="passo" id="passo-4">
+<div class="txt"><span class="n">Passo 4 de 11</span><h2>Conheça o Painel</h2><p>A tela inicial mostra o resumo dos equipamentos por situação, unidade e tipo, e os pontos de atenção.</p><ul><li>Use o menu à esquerda para navegar</li><li>Os menus mudam conforme o seu perfil</li></ul></div>
+<figure><img src="img/05-painel.jpg" alt="Tela do Controle TI: Conheça o Painel" loading="lazy" width="1440" height="860"></figure></section><section class="passo" id="passo-5">
+<div class="txt"><span class="n">Passo 5 de 11</span><h2>Encontre um equipamento</h2><p>Em Equipamentos, pesquise e filtre a lista em segundos.</p><ul><li>Busque por modelo, série, patrimônio ou responsável</li><li>Filtre por unidade, tipo e status</li><li>Exporte a lista para Excel</li></ul></div>
+<figure><img src="img/07-equipamentos-busca.jpg" alt="Tela do Controle TI: Encontre um equipamento" loading="lazy" width="1440" height="860"></figure></section><section class="passo" id="passo-6">
+<div class="txt"><span class="n">Passo 6 de 11</span><h2>Veja os detalhes</h2><p>Clique em um equipamento para ver os dados, a configuração, o histórico e os termos ligados a ele.</p><ul><li>Registre ocorrências no histórico</li><li>Gere um termo direto daqui</li></ul></div>
+<figure><img src="img/08-equipamento-detalhe.jpg" alt="Tela do Controle TI: Veja os detalhes" loading="lazy" width="1440" height="860"></figure></section><section class="passo" id="passo-7">
+<div class="txt"><span class="n">Passo 7 de 11</span><h2>Cadastre um equipamento</h2><p>Clique em Cadastrar equipamento e preencha os dados de identificação.</p><ul><li>Envie o arquivo do msinfo32 para preencher a configuração</li><li>Informe o responsável e o setor</li><li>Salve no final da página</li></ul></div>
+<figure><img src="img/09-equipamento-novo.jpg" alt="Tela do Controle TI: Cadastre um equipamento" loading="lazy" width="1440" height="860"></figure></section><section class="passo" id="passo-8">
+<div class="txt"><span class="n">Passo 8 de 11</span><h2>Monte um termo</h2><p>Em Termos, clique em Novo termo. O documento aparece ao lado enquanto você preenche.</p><ul><li>Escolha o tipo e a unidade</li><li>Puxe os itens do estoque</li><li>Inclua acessos do cofre de senhas</li></ul></div>
+<figure><img src="img/11-termo-novo.jpg" alt="Tela do Controle TI: Monte um termo" loading="lazy" width="1440" height="860"></figure></section><section class="passo" id="passo-9">
+<div class="txt"><span class="n">Passo 9 de 11</span><h2>Imprima e acompanhe</h2><p>Na página do termo você imprime, salva em PDF e registra a devolução.</p><ul><li>Imprimir / PDF para assinatura</li><li>Atualize a situação na devolução</li><li>Imprimir com senhas fica na auditoria</li></ul></div>
+<figure><img src="img/12-termo-detalhe.jpg" alt="Tela do Controle TI: Imprima e acompanhe" loading="lazy" width="1440" height="860"></figure></section><section class="passo" id="passo-10">
+<div class="txt"><span class="n">Passo 10 de 11</span><h2>Use o cofre de senhas</h2><p>Clique no olho para mostrar a senha por 20 segundos, ou no ícone ao lado para copiar.</p><ul><li>Cada visualização ou cópia é registrada</li><li>Aparece só para quem tem permissão</li></ul></div>
+<figure><img src="img/14-cofre-revelado.jpg" alt="Tela do Controle TI: Use o cofre de senhas" loading="lazy" width="1440" height="860"></figure></section><section class="passo" id="passo-11">
+<div class="txt"><span class="n">Passo 11 de 11</span><h2>Saia com segurança</h2><p>No canto de baixo do menu ficam as opções da sua conta.</p><ul><li>Senha: troque sua senha quando quiser</li><li>Sair: encerre ao terminar</li><li>A sessão fecha sozinha sem uso</li></ul></div>
+<figure><img src="img/05-painel.jpg" alt="Tela do Controle TI: Saia com segurança" loading="lazy" width="1440" height="860"></figure></section></main>
+<section class="band fim"><div class="in">
+<h2>Boas práticas</h2>
+<div class="dicas">
+<div><strong>Sua senha é só sua</strong>Não compartilhe com colegas. Se esquecer, peça ao administrador para redefinir.</div>
+<div><strong>Saia ao terminar</strong>Clique em Sair no canto de baixo do menu, principalmente em computadores compartilhados.</div>
+<div><strong>Tudo fica registrado</strong>Ver ou copiar senhas do cofre e imprimir termos com senhas ficam na auditoria.</div>
+</div>
+<p class="nota">As telas deste guia usam dados de exemplo. Dúvidas: Wallace Silvano Miguel, Analista de Sistemas.</p>
+</div></section>
+</body></html>

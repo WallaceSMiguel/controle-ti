@@ -58,6 +58,10 @@ python gerenciar.py importar-termos caminho/termos.db --mapa "Duque de Caxias=Ca
 - Os usuários do sistema antigo **não** viram usuários aqui (o login do Controle TI protege a chave do cofre). Os nomes deles continuam no histórico de cada termo.
 - O envio do termo por e-mail (Gmail/SMTP) do sistema antigo ainda não foi trazido.
 
+## Treinamento dos usuários
+
+Em [`docs/treinamento`](docs/treinamento) ficam o vídeo, a apresentação (PowerPoint e PDF), o guia online com as telas e o gerador do e-mail de acesso para novos usuários. Os scripts para gerar tudo de novo ficam em [`ferramentas/treinamento`](ferramentas/treinamento).
+
 ## Perfis
 
 | Perfil        | Estoque            | Editar estoque | Senhas dos PCs | Cofre         | Administração |
