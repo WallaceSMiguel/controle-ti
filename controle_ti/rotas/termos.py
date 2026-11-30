@@ -9,6 +9,7 @@ import json
 from flask import (Blueprint, abort, flash, g, jsonify, redirect, render_template, request,
                    url_for)
 
+from .. import assinatura as A
 from .. import cripto, db, hardware
 from .. import seguranca as seg
 from .. import termos as T
@@ -253,7 +254,10 @@ def lista():
         where.append("(t.colaborador LIKE ? OR t.cpf LIKE ? OR t.numero LIKE ? OR t.dados LIKE ?)")
         params += [termo] * 4
     con = db.get_db()
-    itens = con.execute("SELECT t.* FROM termos t WHERE " + " AND ".join(where) +
+    itens = con.execute("SELECT t.*, (SELECT MAX(a.assinado_em) FROM termo_assinaturas a "
+                        "WHERE a.termo_id = t.id AND a.status = 'assinado') assinado_em, "
+                        "(SELECT COUNT(*) FROM termo_anexos x WHERE x.termo_id = t.id) anexos_govbr "
+                        "FROM termos t WHERE " + " AND ".join(where) +
                         " ORDER BY t.criado_em DESC, t.id DESC LIMIT 500", params).fetchall()
     filtro_c, params_c = g.usuario.filtro_unidade("unidade_id", incluir_geral=True)
     contagem = {r["status"]: r["n"] for r in con.execute(
@@ -325,6 +329,13 @@ def editar(tid):
             for eid in antes - set(depois):
                 registrar_mov(con, eid, f"Retirado do termo {t['numero']}")
         T.historico(con, tid, g.usuario.nome, "editado")
+        ass = A.ultima_assinatura(con, tid)
+        if ass and ass["hash_documento"] == A.hash_documento(t["numero"], t["dados"]) \
+                and ass["hash_documento"] != A.hash_documento(t["numero"], dados):
+            T.historico(con, tid, g.usuario.nome, "alterado depois da assinatura eletrônica",
+                        "gere um novo link para o colaborador assinar a versão atual")
+            flash("O termo já estava assinado eletronicamente. Como o conteúdo mudou, "
+                  "gere um novo link de assinatura.", "erro")
         con.commit()
         flash("Alterações salvas.", "ok")
         return jsonify(id=tid, numero=t["numero"], url=url_for("termos.detalhe", tid=tid))
@@ -344,9 +355,12 @@ def detalhe(tid):
         "FROM termo_equipamentos te JOIN equipamentos e ON e.id = te.equipamento_id "
         f"WHERE te.termo_id = ? AND {filtro}", [tid] + params).fetchall()
     doc = T.para_documento(t["dados"])
+    from .assinatura import painel_assinatura
+    pa = painel_assinatura(t)
     return render_template("termo_detalhe.html", t=t, doc=doc, hist=hist, equips=equips,
                            status=T.STATUS, tipos=T.TIPOS, empresa=T.empresa(),
-                           tem_senhas=T.tem_senhas(t["dados"]), pode_senhas=pode_ver_senhas())
+                           tem_senhas=T.tem_senhas(t["dados"]), pode_senhas=pode_ver_senhas(),
+                           pa=pa, ass=pa["ass"])
 
 
 @bp.route("/termos/<int:tid>/imprimir")
@@ -361,8 +375,9 @@ def imprimir(tid):
         T.historico(con, tid, g.usuario.nome, "impresso com senhas")
         con.commit()
     doc = T.para_documento(t["dados"], g.dek if com_senhas else None)
+    ass = A.para_documento(A.ultima_assinatura(db.get_db(), tid), t["numero"], t["dados"])
     return render_template("termo_imprimir.html", t=t, doc=doc, empresa=T.empresa(),
-                           com_senhas=com_senhas)
+                           com_senhas=com_senhas, ass=ass)
 
 
 @bp.route("/termos/<int:tid>/status", methods=["POST"])

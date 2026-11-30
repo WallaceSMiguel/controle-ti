@@ -152,6 +152,11 @@
   // ---------- termos de responsabilidade
   document.querySelectorAll("[data-imprimir]").forEach((b) =>
     b.addEventListener("click", () => window.print()));
+  document.querySelectorAll("[data-copiar-link]").forEach((b) =>
+    b.addEventListener("click", async () => {
+      try { await copiarTexto(b.dataset.copiarLink); toast("Link copiado."); }
+      catch (e) { toast("Não foi possível copiar. Selecione o link e copie."); }
+    }));
 
   // ---------- perfil admin desativa a lista de unidades
   const perfil = document.querySelector("#perfil");

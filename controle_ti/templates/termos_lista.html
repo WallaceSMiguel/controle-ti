@@ -31,7 +31,7 @@
         <td>{{ tipos.get(t.tipo, t.tipo) }}</td>
         <td>{{ t.unidade_nome or '—' }}</td>
         <td>{{ t.criado_em|databr }}<span class="sub">{{ t.criado_por or '' }}</span></td>
-        <td><span class="badge st-{{ {'ativo': 'em-uso', 'devolvido': 'em-estoque', 'cancelado': 'baixado'}[t.status] }}">{{ status[t.status] }}</span></td>
+        <td><span class="badge st-{{ {'ativo': 'em-uso', 'devolvido': 'em-estoque', 'cancelado': 'baixado'}[t.status] }}">{{ status[t.status] }}</span>{% if t.assinado_em %}<span class="sub">Assinado eletronicamente</span>{% endif %}{% if t.anexos_govbr %}<span class="sub">PDF gov.br anexado</span>{% endif %}</td>
       </tr>
     {% else %}
       <tr><td colspan="6"><div class="vazio"><strong>Nenhum termo encontrado</strong>

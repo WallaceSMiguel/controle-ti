@@ -14,7 +14,7 @@
     <span class="aviso">{% if com_senhas %}Esta via contém senhas. Não salve o PDF em pastas compartilhadas.{% endif %}</span>
     <button class="btn btn-primario" type="button" data-imprimir>Imprimir / salvar PDF</button>
   </div>
-  <article class="sheet {{ tema_unidade(doc.unidade) }}">{{ documento(doc, t.numero, empresa) }}</article>
+  <article class="sheet {{ tema_unidade(doc.unidade) }}">{{ documento(doc, t.numero, empresa, ass) }}</article>
   <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>
