@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf" content="{{ csrf_token() }}">
+  <title>Senhas - {{ titulo }} - {{ gerado_em|databr }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='senhas.css') }}">
+</head>
+<body class="pagina-impressao" data-timeout="{{ timeout_min }}">
+  <div class="barra-impressao">
+    <span class="aviso">Este relatório contém senhas. Não salve o PDF em pastas compartilhadas.</span>
+    <button class="btn btn-primario" type="button" data-imprimir>Baixar PDF / imprimir</button>
+  </div>
+  <article class="relatorio-senhas">
+    <header class="rs-topo">
+      <img src="{{ url_for('static', filename='logo-termo.jpg') }}" alt="Valorização Assessoria Contábil">
+      <div class="rs-info">
+        <strong>Relatório de senhas</strong>
+        <span>{{ titulo }}</span>
+        <span>Gerado em {{ gerado_em|databr(True) }} por {{ usuario.nome }}</span>
+        <span>{{ total }} senha{{ 's' if total != 1 }}</span>
+      </div>
+    </header>
+    <p class="rs-confidencial">CONFIDENCIAL · uso interno da equipe de TI · não compartilhe este documento</p>
+    {% for grupo, linhas in grupos %}
+    <section class="rs-grupo">
+      <h2>{{ grupo }} <small>{{ linhas|length }}</small></h2>
+      <table>
+        <thead><tr>{% for c in colunas %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for l in linhas %}<tr>{% for v in l %}<td class="{{ 'rs-senha' if colunas[loop.index0] == 'Senha' }}">{{ v }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+      </table>
+    </section>
+    {% else %}
+    <p class="rs-vazio">Nenhuma senha cadastrada.</p>
+    {% endfor %}
+    <footer class="rs-rodape">Valorização Assessoria Contábil · Controle de TI</footer>
+  </article>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

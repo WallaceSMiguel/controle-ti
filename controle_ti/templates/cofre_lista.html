@@ -4,7 +4,9 @@
 {% block conteudo %}
 <div class="topo">
   <div><h1>Cofre de senhas</h1><p>Acessos dos sistemas. Cada visualização ou cópia fica registrada na auditoria.</p></div>
-  <div class="acoes"><a class="btn btn-primario" href="{{ url_for('cofre.novo') }}">Nova senha</a></div>
+  <div class="acoes"><a class="btn" href="{{ url_for('cofre.exportar') }}">
+    <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>Baixar todas as senhas</a>
+    <a class="btn btn-primario" href="{{ url_for('cofre.novo') }}">Nova senha</a></div>
 </div>
 <section class="painel">
   <form class="filtros" method="get">
