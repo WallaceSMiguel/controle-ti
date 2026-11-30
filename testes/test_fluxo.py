@@ -54,7 +54,7 @@ def test_fluxo_completo(app, tmp_path):
     # unidades padrão
     con = sqlite3.connect(app.config["DB_PATH"])
     unidades = dict(con.execute("SELECT nome, id FROM unidades").fetchall())
-    assert set(unidades) == {"Del Castilho (Matriz)", "Caxias", "Barra"}
+    assert set(unidades) == {"Del Castilho (Matriz)", "Caxias", "Barra", "Faros"}
     caxias, barra = unidades["Caxias"], unidades["Barra"]
 
     # equipamento

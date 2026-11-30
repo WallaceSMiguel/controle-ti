@@ -37,6 +37,17 @@ EMPRESA_PADRAO = {
 }
 CHAVE_EMPRESA = "termos_empresa"
 
+# Unidades de outra marca, que saem no termo com a logo própria em vez da logo da empresa.
+# Chave: nome da unidade em minúsculas. Valor: arquivo em controle_ti/static.
+LOGOS_UNIDADE = {
+    "faros": "logo-faros.png",
+}
+
+
+def logo_unidade(nome: str | None) -> str | None:
+    """Arquivo da logo própria da unidade (ex.: Faros) ou None para usar a logo da empresa."""
+    return LOGOS_UNIDADE.get((nome or "").strip().lower())
+
 
 # ------------------------------------------------------------------ empresa ---
 def empresa() -> dict:

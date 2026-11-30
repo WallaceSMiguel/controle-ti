@@ -24,7 +24,7 @@ const tipoDe = S => S.tipo || (S.incluirAcessos ? "completo" : "equipamentos");
 
 function docHTML(S, numero){
   const E = Object.assign({}, EMPRESA||{}, S.empresaSnapshot||{});
-  const logo = (EMPRESA && EMPRESA.logo) || LOGO_PADRAO;
+  const logo = LOGOS_UNIDADE[(S.unidade||"").trim().toLowerCase()] || (EMPRESA && EMPRESA.logo) || LOGO_PADRAO;
   const tipo = tipoDe(S);
   const itens = (S.itens||[]).filter(i=>i.item||i.serie||i.obs);
   const rowsItens = (itens.length?itens:[{},{},{}]).map((it,i)=>`
@@ -160,6 +160,7 @@ const $$ = (s, el=document) => [...el.querySelectorAll(s)];
 const CFG = JSON.parse(document.getElementById("termo-config").textContent);
 const EMPRESA = CFG.empresa;
 const LOGO_PADRAO = CFG.logo_padrao;
+const LOGOS_UNIDADE = CFG.logos_unidade || {};
 const DRAFT_KEY = "controle-ti-termo-rascunho";
 const sem_acento = s => (s||"").normalize("NFD").replace(/[̀-ͯ]/g,"");
 function loginPadrao(nome){
