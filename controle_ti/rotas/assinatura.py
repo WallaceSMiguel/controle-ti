@@ -308,9 +308,12 @@ def painel_assinatura(t) -> dict:
     con = db.get_db()
     pend = A.link_pendente(con, t["id"])
     token = A.token_do_link(pend) if pend else None
+    assinada = A.ultima_assinatura(con, t["id"])
+    token_ass = A.token_do_link(assinada) if assinada else None
     anexos = con.execute("SELECT * FROM termo_anexos WHERE termo_id = ? ORDER BY id DESC", (t["id"],)).fetchall()
     return {
-        "ass": A.para_documento(A.ultima_assinatura(con, t["id"]), t["numero"], t["dados"]),
+        "ass": A.para_documento(assinada, t["numero"], t["dados"]),
+        "link_assinado": _link_publico(token_ass) if token_ass else None,
         "pendente": pend,
         "link": _link_publico(token) if token else None,
         "email": t["dados"].get("email") or "",
