@@ -148,7 +148,7 @@ def test_unidade_faros_usa_logo_propria(app):
         "SELECT id FROM termos ORDER BY id DESC LIMIT 1").fetchone()[0]
     html = cli.get(f"/termos/{faros}/imprimir").get_data(as_text=True)
     assert "logo-faros.png" in html and "logo-termo.jpg" not in html
-    assert "é uma marca da <b>VALORIZAÇÃO ASSESSORIA CONTÁBIL LTDA</b>, CNPJ 37.864.788/0001-94" in html
+    assert "é uma empresa terceirizada que utiliza os equipamentos e acessos fornecidos pela <b>VALORIZAÇÃO ASSESSORIA CONTÁBIL LTDA</b>, CNPJ 37.864.788/0001-94" in html
 
     r = enviar(cli, "/termos/novo", termo_json(unidades["Barra"], eid, cid, nome="João Souza"))
     barra = con.execute("SELECT id FROM termos ORDER BY id DESC LIMIT 1").fetchone()[0]

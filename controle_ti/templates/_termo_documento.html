@@ -20,7 +20,7 @@
     <span class="doc-num">{{ ('Termo nº ' ~ numero) if numero else 'Rascunho – não salvo' }}</span></div>
 </header>
 {%- if logo_un %}
-<p class="doc-marca">A <b>{{ S.unidade }}</b> é uma marca da <b>{{ E.empresa }}</b>, CNPJ {{ E.cnpj }}, empresa responsável por este termo.</p>
+<p class="doc-marca">A <b>{{ S.unidade }}</b> é uma empresa terceirizada que utiliza os equipamentos e acessos fornecidos pela <b>{{ E.empresa }}</b>, CNPJ {{ E.cnpj }}, empresa responsável por este termo.</p>
 {%- endif %}
 
 {%- macro tabela_acessos() %}

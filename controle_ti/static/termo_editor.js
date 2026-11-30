@@ -46,7 +46,7 @@ function docHTML(S, numero){
       <img src="${esc(logo)}" alt="Logo">
       <div class="meta"><b>${esc(E.empresa)}</b><br>CNPJ ${esc(E.cnpj)}${S.unidade?`<br>Unidade <b>${esc(S.unidade)}</b>`:""}<br><span class="doc-num">${numero?`Termo nº ${esc(numero)}`:"Rascunho – não salvo"}</span></div>
     </header>${logoUn?`
-    <p class="doc-marca">A <b>${esc(S.unidade)}</b> é uma marca da <b>${esc(E.empresa)}</b>, CNPJ ${esc(E.cnpj)}, empresa responsável por este termo.</p>`:""}`;
+    <p class="doc-marca">A <b>${esc(S.unidade)}</b> é uma empresa terceirizada que utiliza os equipamentos e acessos fornecidos pela <b>${esc(E.empresa)}</b>, CNPJ ${esc(E.cnpj)}, empresa responsável por este termo.</p>`:""}`;
   const sigs = (declaracao) => `
     <p style="margin-top:14px">${declaracao}</p>
     <div class="sig-wrap">
