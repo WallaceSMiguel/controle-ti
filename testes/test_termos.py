@@ -141,7 +141,7 @@ def test_unidade_faros_usa_logo_propria(app):
     assert "Faros" in unidades
     # o editor recebe a logo da Faros para a pré-visualização
     html = cli.get("/termos/novo").get_data(as_text=True)
-    assert "logo-faros.png" in html
+    assert "logo-faros.png?v=" in html and "termo_editor.js?v=" in html  # navegador pega a versão nova
 
     r = enviar(cli, "/termos/novo", termo_json(unidades["Faros"], eid, cid))
     faros = r.get_json()["id"] if r.is_json and "id" in r.get_json() else con.execute(
