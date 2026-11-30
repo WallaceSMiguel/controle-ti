@@ -19,6 +19,9 @@
   <div class="meta"><b>{{ E.empresa }}</b><br>CNPJ {{ E.cnpj }}{% if S.unidade %}<br>Unidade <b>{{ S.unidade }}</b>{% endif %}<br>
     <span class="doc-num">{{ ('Termo nº ' ~ numero) if numero else 'Rascunho – não salvo' }}</span></div>
 </header>
+{%- if logo_un %}
+<p class="doc-marca">A <b>{{ S.unidade }}</b> é uma marca da <b>{{ E.empresa }}</b>, CNPJ {{ E.cnpj }}, empresa responsável por este termo.</p>
+{%- endif %}
 
 {%- macro tabela_acessos() %}
 <table class="items acc"><thead><tr><th style="width:28px">Nº</th><th>Sistema / Serviço</th><th>Usuário / Login</th><th>Detalhe</th><th style="width:22%">Senha</th></tr></thead><tbody>

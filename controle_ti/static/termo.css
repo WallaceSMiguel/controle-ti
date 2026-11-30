@@ -6,6 +6,7 @@
 .sheet .doc-head img{height:54px;object-fit:contain}
 .sheet .doc-head .meta{text-align:right;font-family:Inter,sans-serif;font-size:8pt;color:var(--muted);line-height:1.45}
 .sheet .doc-head .meta b{color:var(--ink)}
+.sheet .doc-marca{margin:8px 0 0;font-family:Inter,sans-serif;font-size:8.5pt;color:var(--muted);text-align:center}
 .sheet .doc-num{display:inline-block;margin-top:3px;font-weight:700;color:var(--brand-dark);font-size:8.5pt}
 .sheet .doc-title{font-family:Inter,sans-serif;text-align:center;margin:18px 0 4px;font-size:15pt;font-weight:700;letter-spacing:.02em;color:var(--ink)}
 .sheet .doc-sub{text-align:center;font-family:Inter,sans-serif;font-size:8.5pt;color:var(--muted);margin:0 0 16px}

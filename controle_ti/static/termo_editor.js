@@ -24,7 +24,8 @@ const tipoDe = S => S.tipo || (S.incluirAcessos ? "completo" : "equipamentos");
 
 function docHTML(S, numero){
   const E = Object.assign({}, EMPRESA||{}, S.empresaSnapshot||{});
-  const logo = LOGOS_UNIDADE[(S.unidade||"").trim().toLowerCase()] || (EMPRESA && EMPRESA.logo) || LOGO_PADRAO;
+  const logoUn = LOGOS_UNIDADE[(S.unidade||"").trim().toLowerCase()];
+  const logo = logoUn || (EMPRESA && EMPRESA.logo) || LOGO_PADRAO;
   const tipo = tipoDe(S);
   const itens = (S.itens||[]).filter(i=>i.item||i.serie||i.obs);
   const rowsItens = (itens.length?itens:[{},{},{}]).map((it,i)=>`
@@ -44,7 +45,8 @@ function docHTML(S, numero){
     <header class="doc-head">
       <img src="${esc(logo)}" alt="Logo">
       <div class="meta"><b>${esc(E.empresa)}</b><br>CNPJ ${esc(E.cnpj)}${S.unidade?`<br>Unidade <b>${esc(S.unidade)}</b>`:""}<br><span class="doc-num">${numero?`Termo nº ${esc(numero)}`:"Rascunho – não salvo"}</span></div>
-    </header>`;
+    </header>${logoUn?`
+    <p class="doc-marca">A <b>${esc(S.unidade)}</b> é uma marca da <b>${esc(E.empresa)}</b>, CNPJ ${esc(E.cnpj)}, empresa responsável por este termo.</p>`:""}`;
   const sigs = (declaracao) => `
     <p style="margin-top:14px">${declaracao}</p>
     <div class="sig-wrap">
