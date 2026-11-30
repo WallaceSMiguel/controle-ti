@@ -141,13 +141,14 @@ def test_unidade_faros_usa_logo_propria(app):
     assert "Faros" in unidades
     # o editor recebe a logo da Faros para a pré-visualização
     html = cli.get("/termos/novo").get_data(as_text=True)
-    assert "logo-faros.png" in html
+    assert "logo-faros.png?v=" in html and "termo_editor.js?v=" in html  # navegador pega a versão nova
 
     r = enviar(cli, "/termos/novo", termo_json(unidades["Faros"], eid, cid))
     faros = r.get_json()["id"] if r.is_json and "id" in r.get_json() else con.execute(
         "SELECT id FROM termos ORDER BY id DESC LIMIT 1").fetchone()[0]
     html = cli.get(f"/termos/{faros}/imprimir").get_data(as_text=True)
     assert "logo-faros.png" in html and "logo-termo.jpg" not in html
+    assert 'class="sheet tema-faros"' in html  # cores da Faros
     assert "é parceira da Valorização e utiliza os equipamentos e acessos fornecidos pela <b>VALORIZAÇÃO ASSESSORIA CONTÁBIL LTDA</b>, CNPJ 37.864.788/0001-94" in html
 
     r = enviar(cli, "/termos/novo", termo_json(unidades["Barra"], eid, cid, nome="João Souza"))
@@ -155,6 +156,7 @@ def test_unidade_faros_usa_logo_propria(app):
     assert barra != faros
     html = cli.get(f"/termos/{barra}/imprimir").get_data(as_text=True)
     assert "logo-termo.jpg" in html and "logo-faros.png" not in html and "doc-marca" not in html
+    assert "tema-faros" not in html
 
 
 def test_migracao_cadastra_faros_uma_vez(app):

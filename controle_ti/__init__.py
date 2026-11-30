@@ -71,6 +71,17 @@ def create_app(pasta_dados: str | None = None) -> Flask:
     db.inicializar(app.config["DB_PATH"])
     app.teardown_appcontext(db.fechar_db)
 
+    @app.url_defaults
+    def versao_estaticos(endpoint, values):
+        """Acrescenta ?v=<data do arquivo> aos arquivos estáticos (CSS, JS, logos).
+        Assim o navegador busca a versão nova logo depois de cada atualização,
+        sem precisar de Ctrl+F5."""
+        if endpoint == "static" and "filename" in values and "v" not in values:
+            try:
+                values["v"] = int(os.path.getmtime(os.path.join(app.static_folder, values["filename"])))
+            except OSError:
+                pass
+
     from .rotas import admin, auth, cofre, estoque, painel, termos
     for bp in (auth.bp, painel.bp, estoque.bp, termos.bp, cofre.bp, admin.bp):
         app.register_blueprint(bp)

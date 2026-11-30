@@ -37,11 +37,18 @@ EMPRESA_PADRAO = {
 }
 CHAVE_EMPRESA = "termos_empresa"
 
-# Unidades de outra marca, que saem no termo com a logo própria em vez da logo da empresa.
+# Unidades de outra marca, que saem no termo com a logo e as cores próprias (classe
+# .tema-<chave> em static/termo.css) em vez das da empresa.
 # Chave: nome da unidade em minúsculas. Valor: arquivo em controle_ti/static.
 LOGOS_UNIDADE = {
     "faros": "logo-faros.png",
 }
+
+
+def tema_unidade(nome: str | None) -> str:
+    """Classe CSS com as cores da marca da unidade (ex.: "tema-faros") ou "" para as cores padrão."""
+    chave = (nome or "").strip().lower()
+    return f"tema-{chave}" if chave in LOGOS_UNIDADE else ""
 
 
 def logo_unidade(nome: str | None) -> str | None:
