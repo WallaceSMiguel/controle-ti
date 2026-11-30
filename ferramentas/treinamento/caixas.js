@@ -11,6 +11,7 @@ await p.goto(B+'/estoque');await bx('06-equipamentos','form');await bx('06-equip
 await p.goto(B+'/estoque/5');await bx('08-equipamento-detalhe','text=Termos de responsabilidade');await bx('08-equipamento-detalhe','text=Gerar termo');
 await p.goto(B+'/estoque/novo');await bx('09-equipamento-novo','text=Preencher pelo msinfo32');
 await p.goto(B+'/termos/novo');await p.waitForTimeout(600);await bx('11-termo-novo','#termo-editor');
+await p.goto(B+'/termos/2/editar');await p.waitForTimeout(800);await bx('11b-termo-faros','.doc-logo, #termo-editor img');
 await p.goto(B+'/termos/1');await bx('12-termo-detalhe','text=Imprimir / PDF');await bx('12-termo-detalhe','text=Atualizar situação');
 await p.goto(B+'/cofre');await bx('13-cofre','[data-revelar]');await bx('13-cofre','[data-copiar]');
 await bx('perfil','.perfil');

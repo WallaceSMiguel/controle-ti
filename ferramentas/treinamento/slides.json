@@ -1,15 +1,141 @@
 [
- {"tipo":"capa","titulo":"Como usar o Controle TI","texto":"Guia rápido para quem está começando"},
- {"tela":"05-painel","titulo":"O que é o Controle TI","texto":"Um só lugar para os equipamentos da Valorização, os termos de responsabilidade e o cofre de senhas dos sistemas.","pontos":["Equipamentos das três unidades","Termos com pré-visualização","Senhas guardadas com criptografia"]},
- {"tela":"02-login-preenchido","titulo":"Entre no sistema","texto":"Abra o endereço que você recebeu por e-mail e digite seu usuário e a senha provisória.","pontos":["valorizacaocontroleti.pythonanywhere.com","Usuário e senha do e-mail de acesso","Clique em Entrar"],"caixa":"01-login"},
- {"tela":"04-trocar-senha-preenchido","titulo":"Crie a sua senha","texto":"No primeiro acesso o sistema pede uma senha nova, só sua.","pontos":["Em Senha atual, digite a senha provisória","Crie uma senha com no mínimo 8 caracteres","Confirme e clique em Salvar nova senha"],"caixa":"03-trocar-senha"},
- {"tela":"05-painel","titulo":"Conheça o Painel","texto":"A tela inicial mostra o resumo dos equipamentos por situação, unidade e tipo, e os pontos de atenção.","pontos":["Use o menu à esquerda para navegar","Os menus mudam conforme o seu perfil"],"caixa":"05-painel","caixa_idx":1},
- {"tela":"07-equipamentos-busca","titulo":"Encontre um equipamento","texto":"Em Equipamentos, pesquise e filtre a lista em segundos.","pontos":["Busque por modelo, série, patrimônio ou responsável","Filtre por unidade, tipo e status","Exporte a lista para Excel"],"caixa":"06-equipamentos"},
- {"tela":"08-equipamento-detalhe","titulo":"Veja os detalhes","texto":"Clique em um equipamento para ver os dados, a configuração, o histórico e os termos ligados a ele.","pontos":["Registre ocorrências no histórico","Gere um termo direto daqui"],"caixa":"08-equipamento-detalhe","caixa_idx":1},
- {"tela":"09-equipamento-novo","titulo":"Cadastre um equipamento","texto":"Clique em Cadastrar equipamento e preencha os dados de identificação.","pontos":["Envie o arquivo do msinfo32 para preencher a configuração","Informe o responsável e o setor","Salve no final da página"],"caixa":"09-equipamento-novo"},
- {"tela":"11-termo-novo","titulo":"Monte um termo","texto":"Em Termos, clique em Novo termo. O documento aparece ao lado enquanto você preenche.","pontos":["Escolha o tipo e a unidade","Puxe os itens do estoque","Inclua acessos do cofre de senhas"]},
- {"tela":"12-termo-detalhe","titulo":"Imprima e acompanhe","texto":"Na página do termo você imprime, salva em PDF e registra a devolução.","pontos":["Imprimir / PDF para assinatura","Atualize a situação na devolução","Imprimir com senhas fica na auditoria"],"caixa":"12-termo-detalhe"},
- {"tela":"14-cofre-revelado","titulo":"Use o cofre de senhas","texto":"Clique no olho para mostrar a senha por 20 segundos, ou no ícone ao lado para copiar.","pontos":["Cada visualização ou cópia é registrada","Aparece só para quem tem permissão"],"caixa":"13-cofre"},
- {"tela":"05-painel","titulo":"Saia com segurança","texto":"No canto de baixo do menu ficam as opções da sua conta.","pontos":["Senha: troque sua senha quando quiser","Sair: encerre ao terminar","A sessão fecha sozinha sem uso"],"caixa":"perfil"},
- {"tipo":"fim","titulo":"Pronto para começar","texto":"Dúvidas? Fale com Wallace Silvano Miguel, Analista de Sistemas."}
+ {
+  "tipo": "capa",
+  "titulo": "Como usar o Controle TI",
+  "texto": "Guia rápido para quem está começando"
+ },
+ {
+  "tela": "05-painel",
+  "titulo": "O que é o Controle TI",
+  "texto": "Um só lugar para os equipamentos da Valorização, os termos de responsabilidade e o cofre de senhas dos sistemas.",
+  "pontos": [
+   "Equipamentos das três unidades",
+   "Termos com pré-visualização",
+   "Senhas guardadas com criptografia"
+  ]
+ },
+ {
+  "tela": "02-login-preenchido",
+  "titulo": "Entre no sistema",
+  "texto": "Abra o endereço que você recebeu por e-mail e digite seu usuário e a senha provisória.",
+  "pontos": [
+   "valorizacaocontroleti.pythonanywhere.com",
+   "Usuário e senha do e-mail de acesso",
+   "Clique em Entrar"
+  ],
+  "caixa": "01-login"
+ },
+ {
+  "tela": "04-trocar-senha-preenchido",
+  "titulo": "Crie a sua senha",
+  "texto": "No primeiro acesso o sistema pede uma senha nova, só sua.",
+  "pontos": [
+   "Em Senha atual, digite a senha provisória",
+   "Crie uma senha com no mínimo 8 caracteres",
+   "Confirme e clique em Salvar nova senha"
+  ],
+  "caixa": "03-trocar-senha"
+ },
+ {
+  "tela": "05-painel",
+  "titulo": "Conheça o Painel",
+  "texto": "A tela inicial mostra o resumo dos equipamentos por situação, unidade e tipo, e os pontos de atenção.",
+  "pontos": [
+   "Use o menu à esquerda para navegar",
+   "Os menus mudam conforme o seu perfil"
+  ],
+  "caixa": "05-painel",
+  "caixa_idx": 1
+ },
+ {
+  "tela": "07-equipamentos-busca",
+  "titulo": "Encontre um equipamento",
+  "texto": "Em Equipamentos, pesquise e filtre a lista em segundos.",
+  "pontos": [
+   "Busque por modelo, série, patrimônio ou responsável",
+   "Filtre por unidade, tipo e status",
+   "Exporte a lista para Excel"
+  ],
+  "caixa": "06-equipamentos"
+ },
+ {
+  "tela": "08-equipamento-detalhe",
+  "titulo": "Veja os detalhes",
+  "texto": "Clique em um equipamento para ver os dados, a configuração, o histórico e os termos ligados a ele.",
+  "pontos": [
+   "Registre ocorrências no histórico",
+   "Gere um termo direto daqui"
+  ],
+  "caixa": "08-equipamento-detalhe",
+  "caixa_idx": 1
+ },
+ {
+  "tela": "09-equipamento-novo",
+  "titulo": "Cadastre um equipamento",
+  "texto": "Clique em Cadastrar equipamento e preencha os dados de identificação.",
+  "pontos": [
+   "Envie o arquivo do msinfo32 para preencher a configuração",
+   "Informe o responsável e o setor",
+   "Salve no final da página"
+  ],
+  "caixa": "09-equipamento-novo"
+ },
+ {
+  "tela": "11-termo-novo",
+  "titulo": "Monte um termo",
+  "texto": "Em Termos, clique em Novo termo. O documento aparece ao lado enquanto você preenche.",
+  "pontos": [
+   "Escolha o tipo e a unidade",
+   "Puxe os itens do estoque",
+   "Inclua acessos do cofre de senhas"
+  ]
+ },
+ {
+  "tela": "11b-termo-faros",
+  "titulo": "Termos da Faros",
+  "texto": "Escolha a unidade Faros e o termo sai com a logo e as cores da Faros. A Valorização continua como empresa responsável.",
+  "pontos": [
+   "Unidade Faros no passo 1 do termo",
+   "Logo da Faros na pré-visualização e na impressão",
+   "Mesmo jeito de preencher das outras unidades"
+  ],
+  "caixa": "11b-termo-faros"
+ },
+ {
+  "tela": "12-termo-detalhe",
+  "titulo": "Imprima e acompanhe",
+  "texto": "Na página do termo você imprime, salva em PDF e registra a devolução.",
+  "pontos": [
+   "Imprimir / PDF para assinatura",
+   "Atualize a situação na devolução",
+   "Imprimir com senhas fica na auditoria"
+  ],
+  "caixa": "12-termo-detalhe"
+ },
+ {
+  "tela": "14-cofre-revelado",
+  "titulo": "Use o cofre de senhas",
+  "texto": "Clique no olho para mostrar a senha por 20 segundos, ou no ícone ao lado para copiar.",
+  "pontos": [
+   "Cada visualização ou cópia é registrada",
+   "Aparece só para quem tem permissão"
+  ],
+  "caixa": "13-cofre"
+ },
+ {
+  "tela": "05-painel",
+  "titulo": "Saia com segurança",
+  "texto": "No canto de baixo do menu ficam as opções da sua conta.",
+  "pontos": [
+   "Senha: troque sua senha quando quiser",
+   "Sair: encerre ao terminar",
+   "A sessão fecha sozinha sem uso"
+  ],
+  "caixa": "perfil"
+ },
+ {
+  "tipo": "fim",
+  "titulo": "Pronto para começar",
+  "texto": "Dúvidas? Fale com Wallace Silvano Miguel, Analista de Sistemas."
+ }
 ]
