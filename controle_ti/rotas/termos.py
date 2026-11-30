@@ -456,6 +456,11 @@ def logo_unidade(nome):
     return T.logo_unidade(nome)
 
 
+@bp.app_template_global("tema_unidade")
+def tema_unidade(nome):
+    return T.tema_unidade(nome)
+
+
 @bp.app_template_filter("data_extenso")
 def data_extenso(valor):
     try:

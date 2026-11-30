@@ -16,7 +16,7 @@
 
 <div class="grade-2-1">
   <div>
-    <div class="folha-wrap"><article class="sheet">{{ documento(doc, t.numero, empresa) }}</article></div>
+    <div class="folha-wrap"><article class="sheet {{ tema_unidade(doc.unidade) }}">{{ documento(doc, t.numero, empresa) }}</article></div>
   </div>
   <div>
     {% if usuario.pode_editar_estoque %}

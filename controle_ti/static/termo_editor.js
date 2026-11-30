@@ -259,7 +259,10 @@ const NOVO = () => ({
   </div>`;
 
   const salvarRascunho = ()=>{ if(id) return; try{ const c = JSON.parse(JSON.stringify(S)); c.acessos.forEach(a=>delete a.senha); localStorage.setItem(DRAFT_KEY, JSON.stringify(c)); }catch(e){} };
-  const update = ()=>{ $("#doc").innerHTML = docHTML(S, numero); salvarRascunho(); };
+  const update = ()=>{
+    const chave = (S.unidade||"").trim().toLowerCase();
+    $("#doc").className = "sheet" + (LOGOS_UNIDADE[chave] ? ` tema-${chave}` : "");  // cores da marca (ex.: Faros)
+    $("#doc").innerHTML = docHTML(S, numero); salvarRascunho(); };
   const aplicaTipo = ()=>{
     $$("#tipoPick .tipo-opt").forEach(b=>b.classList.toggle("on", b.dataset.tipo===S.tipo));
     $$("[data-only=eq]").forEach(el=>el.hidden = S.tipo==="acessos");
