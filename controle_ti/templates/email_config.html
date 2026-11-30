@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titulo %}Envio de e-mail{% endblock %}
+{% block conteudo %}
+<div class="topo"><div>
+  <h1>Envio de e-mail</h1>
+  <p>Usado para mandar ao colaborador o link de assinatura do termo e o código de confirmação.</p></div></div>
+<form method="post" class="painel" style="max-width:860px" autocomplete="off">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div class="secao-form"><div class="campos">
+    <div class="campo"><label for="host">Servidor SMTP</label><input type="text" id="host" name="host" value="{{ c.host }}" placeholder="smtp.office365.com ou smtp.gmail.com"></div>
+    <div class="campo"><label for="porta">Porta</label><input type="text" id="porta" name="porta" value="{{ c.porta }}" inputmode="numeric"></div>
+    <div class="campo"><label for="seguranca">Segurança</label>
+      <select id="seguranca" name="seguranca">
+        {% for k, v in [('starttls', 'STARTTLS (porta 587)'), ('ssl', 'SSL/TLS (porta 465)'), ('nenhuma', 'Nenhuma')] %}
+        <option value="{{ k }}" {{ 'selected' if c.seguranca == k }}>{{ v }}</option>{% endfor %}</select></div>
+    <div class="campo"><label for="usuario">Usuário (login do e-mail)</label><input type="text" id="usuario" name="usuario" value="{{ c.usuario }}"></div>
+    <div class="campo"><label for="senha">Senha {% if tem_senha %}(deixe em branco para manter a atual){% endif %}</label>
+      <input type="password" id="senha" name="senha" autocomplete="new-password" placeholder="{{ '••••••••' if tem_senha else 'Senha ou senha de app' }}">
+      {% if tem_senha %}<label class="check"><input type="checkbox" name="limpar_senha" value="1"> Apagar a senha gravada</label>{% endif %}</div>
+    <div class="campo"><label for="remetente">E-mail remetente</label><input type="text" id="remetente" name="remetente" value="{{ c.remetente }}" placeholder="ti@valorizacao.com"></div>
+    <div class="campo"><label for="nome_remetente">Nome do remetente</label><input type="text" id="nome_remetente" name="nome_remetente" value="{{ c.nome_remetente }}"></div>
+    <div class="campo"><label for="teste_para">Enviar um e-mail de teste para (opcional)</label><input type="text" id="teste_para" name="teste_para" placeholder="seu e-mail"></div>
+  </div>
+  <p class="sub" style="margin-top:10px">No Microsoft 365 e no Gmail com verificação em duas etapas, use uma "senha de app". A senha fica gravada cifrada.</p></div>
+  <div class="form-rodape">
+    <a class="btn" href="{{ url_for('termos.lista') }}">Voltar</a>
+    <button class="btn btn-primario" type="submit">Salvar</button>
+  </div>
+</form>
+{% endblock %}

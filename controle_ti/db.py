@@ -203,6 +203,8 @@ def inicializar(caminho: str):
     modo = "DELETE" if os.environ.get("SQLITE_JOURNAL", "").upper() == "DELETE" else "WAL"
     con.execute(f"PRAGMA journal_mode = {modo}")
     con.executescript(SCHEMA)
+    from .assinatura import SCHEMA as SCHEMA_ASSINATURA
+    con.executescript(SCHEMA_ASSINATURA)
     _migrar_unidade_faros(con)
     con.commit()
     con.close()

@@ -16,7 +16,7 @@
 
 <div class="grade-2-1">
   <div>
-    <div class="folha-wrap"><article class="sheet {{ tema_unidade(doc.unidade) }}">{{ documento(doc, t.numero, empresa) }}</article></div>
+    <div class="folha-wrap"><article class="sheet {{ tema_unidade(doc.unidade) }}">{{ documento(doc, t.numero, empresa, ass) }}</article></div>
   </div>
   <div>
     {% if usuario.pode_editar_estoque %}
@@ -32,6 +32,70 @@
       </form>
     </section>
     {% endif %}
+
+    <section class="painel" id="assinatura">
+      <div class="painel-cab"><h2>Assinatura eletrônica</h2></div>
+      <div class="painel-corpo ass-painel">
+        {% if pa.ass %}
+          {% if pa.ass.valida %}
+          <div class="ass-status ok"><strong>Assinado por {{ pa.ass.nome }}</strong>
+            <span>{{ pa.ass.assinado_em|databr(true) }} · código {{ pa.ass.codigo_verificacao }}{% if pa.ass.email_confirmado %} · e-mail confirmado{% endif %}</span></div>
+          {% else %}
+          <div class="ass-status alerta"><strong>Termo alterado depois da assinatura</strong>
+            <span>A assinatura de {{ pa.ass.nome }} ({{ pa.ass.assinado_em|databr(true) }}) vale só para a versão anterior. Gere um novo link.</span></div>
+          {% endif %}
+        {% endif %}
+
+        {% if pa.pendente and pa.link %}
+          <div class="ass-status espera"><strong>Aguardando a assinatura do colaborador</strong>
+            <span>Link válido até {{ pa.pendente.expira_em|databr(true) }}{% if pa.pendente.codigo_envios %} · código enviado {{ pa.pendente.codigo_envios }}x{% endif %}</span></div>
+          <div class="ass-link"><input type="text" readonly value="{{ pa.link }}" aria-label="Link de assinatura">
+            <button class="btn btn-peq" type="button" data-copiar-link="{{ pa.link }}">Copiar</button></div>
+          <div class="ass-acoes">
+            <a class="btn btn-peq" href="https://wa.me/?text={{ ('Olá! Segue o link para assinar o termo de responsabilidade ' ~ t.numero ~ ': ' ~ pa.link)|urlencode }}" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+            {% if pa.email and pa.smtp and usuario.pode_editar_estoque %}
+            <form method="post" action="{{ url_for('assinatura.enviar_link', tid=t.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+              <button class="btn btn-peq" type="submit">Enviar por e-mail</button></form>{% endif %}
+            <a class="btn btn-peq" href="{{ pa.link }}" target="_blank" rel="noopener" title="Para o colaborador assinar aqui, neste computador ou tablet">Assinar aqui</a>
+            {% if usuario.pode_editar_estoque %}
+            <form method="post" action="{{ url_for('assinatura.cancelar_link', tid=t.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+              <button class="btn btn-peq btn-perigo" type="submit">Cancelar link</button></form>{% endif %}
+          </div>
+        {% elif t.status == 'ativo' and usuario.pode_editar_estoque %}
+          <form method="post" action="{{ url_for('assinatura.gerar_link', tid=t.id) }}" class="ass-gerar">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            {% if pa.email and pa.smtp %}
+              <label class="check"><input type="checkbox" name="enviar_email" value="1" checked> Enviar o link para {{ pa.email }}</label>
+            {% endif %}
+            <button class="btn{{ '' if pa.ass else ' btn-primario' }}" type="submit">{{ 'Pedir nova assinatura' if pa.ass else 'Gerar link de assinatura' }}</button>
+          </form>
+        {% endif %}
+        {% if not pa.ass and not pa.pendente %}<p class="dica">O colaborador abre o link no celular ou no computador, confere o termo, confirma o CPF{% if pa.email and pa.smtp %} e um código enviado ao e-mail{% endif %} e assina na tela.</p>{% endif %}
+        {% if pa.ass and pa.ass.valida %}{% elif t.status == 'ativo' and not pa.email %}<p class="dica">Este termo não tem e-mail do colaborador. A assinatura funciona, mas sem o código de confirmação por e-mail.</p>
+        {% elif t.status == 'ativo' and not pa.smtp %}<p class="dica">O envio de e-mail não está configurado, então a assinatura funciona sem o código de confirmação.{% if usuario.e_admin %} <a href="{{ url_for('assinatura.config_email') }}">Configurar e-mail</a>{% endif %}</p>{% endif %}
+
+        <div class="ass-govbr">
+          <h3>Assinatura pelo gov.br <span class="sub">(opcional, mais forte)</span></h3>
+          {% for a in pa.anexos %}
+            <div class="anexo"><a href="{{ url_for('assinatura.baixar_anexo', tid=t.id, aid=a.id) }}"><strong>{{ a.nome_original }}</strong></a>
+              <span class="sub">{{ a.enviado_em|databr(true) }}{% if a.enviado_por %} · {{ a.enviado_por }}{% endif %} · {{ 'com assinatura digital' if a.tem_assinatura_digital else 'sem assinatura digital encontrada' }}</span>
+              {% if usuario.e_admin %}<form method="post" action="{{ url_for('assinatura.excluir_anexo', tid=t.id, aid=a.id) }}" data-confirmar="Remover este PDF do termo?"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="link-perigo" type="submit">remover</button></form>{% endif %}</div>
+          {% endfor %}
+          <ol class="passos">
+            <li><a href="{{ url_for('termos.imprimir', tid=t.id) }}" target="_blank" rel="noopener">Salve o termo em PDF</a> e envie ao colaborador.</li>
+            <li>O colaborador assina em <a href="https://assinador.iti.gov.br" target="_blank" rel="noopener">assinador.iti.gov.br</a> (conta gov.br prata ou ouro) e devolve o PDF assinado.</li>
+            <li>Anexe o PDF aqui. Para conferir, use <a href="https://validar.iti.gov.br" target="_blank" rel="noopener">validar.iti.gov.br</a>.</li>
+          </ol>
+          {% if usuario.pode_editar_estoque %}
+          <form method="post" action="{{ url_for('assinatura.anexar_govbr', tid=t.id) }}" enctype="multipart/form-data" class="ass-upload">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <input type="file" name="pdf" accept="application/pdf" required aria-label="PDF assinado no gov.br">
+            <button class="btn btn-peq" type="submit">Anexar PDF assinado</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+    </section>
 
     <section class="painel">
       <div class="painel-cab"><h2>Equipamentos do estoque</h2></div>

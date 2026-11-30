@@ -387,3 +387,70 @@ details.restaurar summary::-webkit-details-marker { display: none; }
 details.restaurar[open] summary { border-color: var(--erro); color: var(--erro); }
 .caixa-restaurar { position: absolute; right: 0; top: calc(100% + 6px); z-index: 5; width: 380px; text-align: left; background: var(--superficie); border: 1px solid var(--linha-forte); border-radius: 10px; padding: 14px; box-shadow: 0 12px 30px rgba(20,24,30,.18); }
 .caixa-restaurar p { margin: 0 0 10px; font-size: .88rem; white-space: normal; }
+
+/* ---------- assinatura eletrônica (tela do termo) */
+.ass-painel { display: grid; gap: 12px; }
+.ass-status { display: grid; gap: 2px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--linha); font-size: .9rem; }
+.ass-status span { color: var(--texto-2); font-size: .82rem; }
+.ass-status.ok { background: var(--ok-claro); border-color: #BFE3CF; }
+.ass-status.ok strong { color: var(--ok); }
+.ass-status.alerta { background: var(--erro-claro); border-color: #F2C3BD; }
+.ass-status.alerta strong { color: var(--erro); }
+.ass-status.espera { background: var(--laranja-claro); border-color: #FFD2BF; }
+.ass-link { display: flex; gap: 6px; }
+.ass-link input { flex: 1; min-width: 0; font-family: var(--mono); font-size: .78rem; }
+.ass-acoes { display: flex; flex-wrap: wrap; gap: 6px; }
+.ass-acoes form { margin: 0; }
+.ass-gerar { display: grid; gap: 8px; }
+.ass-painel .dica { margin: 0; font-size: .82rem; color: var(--texto-2); }
+.ass-govbr { border-top: 1px solid var(--linha); padding-top: 12px; display: grid; gap: 8px; }
+.ass-govbr h3 { margin: 0; font-size: .95rem; }
+.ass-govbr h3 .sub { font-weight: 400; color: var(--texto-2); font-size: .8rem; }
+.ass-govbr .passos { margin: 0; padding-left: 18px; font-size: .82rem; color: var(--texto-2); }
+.ass-govbr .anexo { display: grid; gap: 1px; font-size: .88rem; }
+.ass-govbr .anexo .sub { color: var(--texto-2); font-size: .78rem; }
+.ass-govbr .anexo form { margin: 0; }
+.ass-upload { display: grid; gap: 6px; }
+.link-perigo { background: none; border: 0; padding: 0; color: var(--erro); font-size: .78rem; cursor: pointer; text-decoration: underline; }
+
+/* ---------- página pública de assinatura (colaborador, sem login) */
+.pagina-assinar { background: var(--fundo); margin: 0; }
+.assinar-topo { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--grafite); color: #fff; border-bottom: 3px solid var(--laranja); }
+.assinar-topo img { width: 34px; height: 34px; }
+.assinar-topo div { display: grid; line-height: 1.25; }
+.assinar-topo span { font-size: .85rem; color: #C8CED5; }
+.assinar-corpo { max-width: calc(210mm + 32px); margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+.assinar-aviso { display: grid; gap: 6px; padding: 14px 16px; border-radius: var(--raio); background: var(--superficie); border: 1px solid var(--linha); }
+.assinar-aviso span { color: var(--texto-2); font-size: .92rem; }
+.assinar-aviso.ok { background: var(--ok-claro); border-color: #BFE3CF; }
+.assinar-aviso.ok strong { color: var(--ok); }
+.assinar-aviso.erro { background: var(--erro-claro); border-color: #F2C3BD; }
+.assinar-aviso.erro strong { color: var(--erro); }
+.assinar-aviso .btn { justify-self: start; margin-top: 4px; }
+.assinar-folha { overflow-x: auto; }
+.assinar-form .painel-corpo { display: grid; gap: 14px; }
+.assinar-form .campo { display: grid; gap: 4px; }
+.assinar-form .campo label { font-weight: 600; font-size: .9rem; }
+.assinar-form input[type=text] { font-size: 16px; }
+.assinar-form .codigo-linha { display: flex; gap: 8px; }
+.assinar-form .codigo-linha input { flex: 1; min-width: 0; letter-spacing: .2em; font-family: var(--mono); }
+.assinar-form small { color: var(--texto-2); }
+.assinar-form small.ok { color: var(--ok); }
+.assinar-form small.erro { color: var(--erro); }
+.quadro-assinatura { position: relative; border: 1.5px dashed var(--linha-forte); border-radius: 8px; background: #fff; height: 180px; }
+.quadro-assinatura canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+.quadro-linha { position: absolute; left: 8%; right: 8%; bottom: 38px; border-bottom: 1px solid #C8CED5; pointer-events: none; }
+.quadro-assinatura #limpar { position: absolute; top: 8px; right: 8px; }
+.assinar-form .aceite { align-items: flex-start; font-weight: 500; font-size: .92rem; }
+.assinar-form .aceite input { margin-top: 3px; flex: none; }
+.btn-assinar { justify-self: stretch; padding: 12px; font-size: 1rem; }
+@media (max-width: 820px) {
+  .pagina-assinar .sheet { width: auto; min-height: 0; padding: 18px 16px 50px; font-size: 10pt; }
+  .pagina-assinar .sheet .sigs { grid-template-columns: 1fr; }
+  .pagina-assinar .sheet .doc-head img { height: 40px; }
+}
+@media print {
+  .pagina-assinar { background: #fff; }
+  .assinar-topo, .assinar-aviso { display: none !important; }
+  .assinar-corpo { padding: 0; max-width: none; }
+}

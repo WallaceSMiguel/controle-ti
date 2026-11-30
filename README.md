@@ -43,6 +43,14 @@ O painel inicial mostra os pontos de atenção encontrados: Windows 10 ou anteri
 - **Dados da empresa e logo** (administrador): *Termos › Dados da empresa*. Termos já emitidos mantêm os dados da época.
 - Quem pode: Administrador e Técnico criam e editam; Consulta só visualiza e imprime; só o Administrador exclui.
 
+### Assinatura eletrônica
+
+Na tela do termo, o quadro **Assinatura eletrônica** oferece dois caminhos, que podem ser usados juntos:
+
+- **Assinatura no sistema**: **Gerar link de assinatura** cria um link pessoal, válido por 7 dias. Envie pelo WhatsApp, por e-mail (botão próprio) ou use **Assinar aqui** para o colaborador assinar no computador ou tablet da TI. Ele abre o link sem login, lê o termo (as senhas nunca aparecem), confirma o CPF do termo, marca o aceite e desenha a assinatura na tela. Se o envio de e-mail estiver configurado e o termo tiver o e-mail do colaborador, ele também precisa digitar um **código de 6 dígitos** enviado ao e-mail. Ficam gravados a data e a hora (Brasília), o IP, o navegador, o e-mail confirmado e o **hash SHA-256** do conteúdo do termo. A assinatura e um **comprovante** com o código de verificação saem na impressão. Se o termo for editado depois, o hash deixa de conferir, a assinatura some da impressão e aparece o aviso para assinar de novo. Base legal: MP 2.200-2/2001, art. 10, § 2º, e Lei 14.063/2020.
+- **gov.br (opcional, mais forte)**: salve o termo em PDF, o colaborador assina em [assinador.iti.gov.br](https://assinador.iti.gov.br) (conta gov.br prata ou ouro) e devolve o PDF, que é anexado ao termo em **Anexar PDF assinado**. A validade pode ser conferida em [validar.iti.gov.br](https://validar.iti.gov.br). Os PDFs ficam em `dados/termos_assinados` (copie essa pasta junto com os backups).
+- **Envio de e-mail** (administrador): menu **E-mail**. Informe o servidor SMTP (ex.: `smtp.office365.com` ou `smtp.gmail.com`, porta 587, STARTTLS), o usuário e a senha (de preferência uma senha de app). A senha fica gravada cifrada. No PythonAnywhere, a conta gratuita só consegue enviar por alguns servidores liberados (como o Gmail).
+
 ### Trazer os termos do sistema antigo
 
 Os termos já emitidos no sistema *termoderesponsabilidade* (arquivo `termos.db`) são trazidos com o mesmo número, status, datas, itens, acessos, histórico e dados da empresa/logo:

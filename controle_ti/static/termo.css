@@ -70,3 +70,17 @@
   .sheet .doc-foot{position:fixed;left:0;right:0;bottom:-10mm}
   .sheet table.items th,.sheet .pill,.sheet .clause h3,.sheet .doc-head{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+/* assinatura eletrônica */
+.sheet .sig.assinada .sig-img{height:58px;display:flex;align-items:flex-end;justify-content:center;margin-top:-12px}
+.sheet .sig.assinada .sig-img img{max-height:62px;max-width:100%;object-fit:contain}
+.sheet .sig.assinada .line{margin-top:0}
+.sheet .comprovante{margin-top:14px;border:1px solid var(--brand);border-left-width:4px;border-radius:6px;padding:8px 12px;font-family:Inter,sans-serif;font-size:8pt;background:var(--brand-soft);break-inside:avoid-page;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet .comprovante.alterado{border-color:#a1271b;background:#fde8e6}
+.sheet .comprovante .comp-tit{font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:8pt;color:var(--brand-dark);margin-bottom:4px}
+.sheet .comprovante.alterado .comp-tit{color:#a1271b}
+.sheet .comprovante p{margin:0 0 4px;text-align:left}
+.sheet .comprovante dl{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;margin:4px 0}
+.sheet .comprovante dt{color:var(--muted)}
+.sheet .comprovante dd{margin:0;font-weight:600}
+.sheet .comprovante dd.hash{font-family:ui-monospace,Consolas,monospace;font-size:7pt;word-break:break-all;font-weight:500}
+.sheet .comprovante .base-legal{font-size:7pt;color:var(--muted)}

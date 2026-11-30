@@ -17,6 +17,9 @@ PADROES = {
 }
 
 PUBLICOS = {"static", "auth.login", "auth.setup"}
+# Páginas que o colaborador abre pelo link de assinatura, sem login e sem sessão.
+# O CSRF delas é conferido na própria rota (assinatura.csrf_publico), ligado ao token do link.
+PUBLICOS_SEM_SESSAO = {"assinatura.assinar", "assinatura.enviar_codigo"}
 
 
 def ler_config(pasta_dados: Path) -> configparser.SectionProxy:
@@ -82,14 +85,16 @@ def create_app(pasta_dados: str | None = None) -> Flask:
             except OSError:
                 pass
 
-    from .rotas import admin, auth, cofre, estoque, painel, termos
-    for bp in (auth.bp, painel.bp, estoque.bp, termos.bp, cofre.bp, admin.bp):
+    from .rotas import admin, assinatura, auth, cofre, estoque, painel, termos
+    for bp in (auth.bp, painel.bp, estoque.bp, termos.bp, assinatura.bp, cofre.bp, admin.bp):
         app.register_blueprint(bp)
 
     @app.before_request
     def antes():
         g.usuario = None
         g.dek = None
+        if request.endpoint in PUBLICOS_SEM_SESSAO:
+            return None
         if request.method == "POST":
             seguranca.validar_csrf()
         if request.endpoint in PUBLICOS:

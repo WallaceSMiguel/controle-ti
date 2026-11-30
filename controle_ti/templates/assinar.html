@@ -1,0 +1,75 @@
+{% from "_termo_documento.html" import documento %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Assinatura do termo {{ t.numero }}</title>
+  <link rel="icon" href="{{ url_for('static', filename='logo.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='termo.css') }}">
+</head>
+<body class="pagina-assinar">
+  <header class="assinar-topo">
+    <img src="{{ url_for('static', filename='logo.svg') }}" alt="">
+    <div><strong>Assinatura eletrônica</strong><span>Termo {{ t.numero }} · {{ t.colaborador }}</span></div>
+  </header>
+
+  <main class="assinar-corpo">
+  {% if ass %}
+    <div class="assinar-aviso ok">
+      <strong>Termo assinado com sucesso.</strong>
+      <span>Assinado por {{ ass.nome }} em {{ ass.assinado_em|databr(true) }}. Código de verificação: <b>{{ ass.codigo_verificacao }}</b>.
+        Guarde uma cópia: use o botão abaixo para imprimir ou salvar em PDF.</span>
+      <button class="btn btn-primario" type="button" data-imprimir>Imprimir / salvar PDF</button>
+    </div>
+    <article class="sheet {{ tema_unidade(doc.unidade) }}">{{ documento(doc, t.numero, empresa, ass) }}</article>
+  {% elif not link_ok or t.status != 'ativo' %}
+    <div class="assinar-aviso erro">
+      <strong>Este link de assinatura não está mais disponível.</strong>
+      <span>Ele pode ter expirado ou sido substituído por um link novo. Peça um novo link à equipe de TI.</span>
+    </div>
+  {% else %}
+    <div class="assinar-aviso">
+      <strong>Leia o termo com atenção e assine no final da página.</strong>
+      <span>Ao assinar, ficam registrados a data e a hora, o seu IP e um código que garante que o termo não foi alterado depois.</span>
+    </div>
+    <div class="assinar-folha"><article class="sheet {{ tema_unidade(doc.unidade) }}">{{ documento(doc, t.numero, empresa) }}</article></div>
+
+    <form method="post" class="painel assinar-form" id="form-assinar" novalidate>
+      <input type="hidden" name="_csrf" value="{{ csrf }}">
+      <input type="hidden" name="imagem" id="imagem">
+      <div class="painel-cab"><h2>Assinar o termo</h2></div>
+      <div class="painel-corpo">
+        {% if erros %}<div class="msg msg-erro" role="alert">{% for e in erros %}{{ e }}{% if not loop.last %}<br>{% endif %}{% endfor %}</div>{% endif %}
+        <div class="campo"><label for="nome">Nome completo</label>
+          <input type="text" id="nome" name="nome" maxlength="150" autocomplete="name" required value="{{ form.nome or t.colaborador }}"></div>
+        <div class="campo"><label for="cpf">CPF{% if cpf_no_termo %} (o mesmo informado no termo){% endif %}</label>
+          <input type="text" id="cpf" name="cpf" maxlength="14" inputmode="numeric" autocomplete="off" required placeholder="000.000.000-00" value="{{ form.cpf or '' }}"></div>
+
+        {% if exige_codigo %}
+        <div class="campo"><label for="codigo">Código de confirmação enviado ao seu e-mail</label>
+          <div class="codigo-linha">
+            <input type="text" id="codigo" name="codigo" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" required>
+            <button class="btn" type="button" id="enviar-codigo" data-url="{{ url_for('assinatura.enviar_codigo', token=request.view_args.token) }}" data-csrf="{{ csrf }}">{{ 'Reenviar código' if row.codigo_envios else 'Enviar código' }}</button>
+          </div>
+          <small id="codigo-msg">O código será enviado para {{ email_mascarado }}.</small></div>
+        {% endif %}
+
+        <div class="campo"><label>Desenhe sua assinatura no quadro (com o dedo ou o mouse)</label>
+          <div class="quadro-assinatura"><canvas id="quadro" aria-label="Quadro para desenhar a assinatura"></canvas>
+            <span class="quadro-linha"></span>
+            <button class="btn btn-peq" type="button" id="limpar">Limpar</button></div></div>
+
+        <label class="check aceite"><input type="checkbox" name="aceite" value="1" required>
+          Li e concordo com todas as cláusulas deste termo de responsabilidade e reconheço esta assinatura eletrônica como válida.</label>
+
+        <button class="btn btn-primario btn-assinar" type="submit">Assinar termo</button>
+      </div>
+    </form>
+  {% endif %}
+  </main>
+  <script src="{{ url_for('static', filename='assinatura.js') }}"></script>
+</body>
+</html>
