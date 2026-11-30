@@ -1,7 +1,7 @@
 from flask import (Blueprint, abort, flash, g, jsonify, redirect, render_template,
                    request, url_for)
 
-from .. import cripto, db
+from .. import cripto, db, exportar_senhas
 from .. import seguranca as seg
 from . import dias_desde, txt
 from .estoque import unidades_do_usuario
@@ -132,3 +132,23 @@ def revelar(iid):
     acao = "cofre_senha_copiada" if request.args.get("acao") == "copiar" else "cofre_senha_visualizada"
     seg.auditar(acao, f"#{iid} {item['sistema']}")
     return jsonify({"senha": senha})
+
+
+@bp.route("/cofre/exportar", methods=["GET", "POST"])
+@seg.requer_cofre
+def exportar():
+    """Baixa todas as senhas do cofre que o usuário pode ver, com a logo da empresa."""
+    def montar(dek):
+        filtro, params = g.usuario.filtro_unidade("c.unidade_id", incluir_geral=True)
+        itens = db.get_db().execute(
+            "SELECT c.*, un.nome unidade FROM cofre c LEFT JOIN unidades un "
+            "ON un.id = c.unidade_id WHERE " + filtro +
+            " ORDER BY un.nome IS NOT NULL, un.nome, c.sistema COLLATE NOCASE", params).fetchall()
+        grupos = {}
+        for i in itens:
+            notas = cripto.decifrar(dek, i["notas_enc"], "cofre-notas") if i["notas_enc"] else ""
+            grupos.setdefault(i["unidade"] or "Geral (todas as unidades)", []).append(
+                [i["sistema"], i["categoria"] or "", i["url"] or "", i["usuario"] or "",
+                 cripto.decifrar(dek, i["senha_enc"], "cofre"), notas])
+        return ["Sistema", "Categoria", "Endereço", "Usuário", "Senha", "Notas"], list(grupos.items())
+    return exportar_senhas.confirmar_e_gerar("cofre", "Cofre de senhas", montar)

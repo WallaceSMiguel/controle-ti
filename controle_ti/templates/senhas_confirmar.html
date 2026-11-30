@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titulo %}Baixar senhas · {{ titulo }}{% endblock %}
+{% block conteudo %}
+<div class="topo"><div><h1>Baixar todas as senhas</h1>
+  <p>{{ titulo }}: relatório com a logo da Valorização, pronto para imprimir ou salvar em PDF.</p></div></div>
+{% if erro %}<div class="msg msg-erro">{{ erro }}</div>{% endif %}
+<form method="post" class="painel" style="max-width:560px" target="_blank">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div class="secao-form" style="display:grid;gap:16px">
+    <div class="msg msg-aviso" style="margin:0">O relatório mostra as senhas por extenso. Ele fica registrado na auditoria
+      e deve ser guardado em local seguro, nunca em pasta compartilhada ou e-mail.</div>
+    <div class="campo"><label for="senha">Confirme a sua senha</label>
+      <input type="password" id="senha" name="senha" autocomplete="current-password" required autofocus></div>
+  </div>
+  <div class="form-rodape"><button class="btn btn-primario" type="submit">Gerar relatório</button></div>
+</form>
+{% endblock %}

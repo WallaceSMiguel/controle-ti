@@ -5,7 +5,7 @@ import json
 from flask import (Blueprint, Response, abort, flash, g, jsonify, redirect,
                    render_template, request, url_for)
 
-from .. import cripto, db, hardware, msinfo
+from .. import cripto, db, exportar_senhas, hardware, msinfo
 from .. import seguranca as seg
 from . import data_form, txt
 
@@ -503,3 +503,27 @@ def revelar_pc(cid):
     acao = "senha_pc_copiada" if request.args.get("acao") == "copiar" else "senha_pc_visualizada"
     seg.auditar(acao, f"Equip. #{c['equipamento_id']} — {c['tipo']} {c['usuario'] or ''}")
     return jsonify({"senha": senha})
+
+
+@bp.route("/estoque/senhas/exportar", methods=["GET", "POST"])
+@seg.requer_senhas_pc
+def senhas_exportar():
+    """Baixa todas as senhas dos computadores que o usuário pode ver, com a logo da empresa."""
+    def montar(dek):
+        filtro, params = g.usuario.filtro_unidade("e.unidade_id")
+        itens = db.get_db().execute(
+            "SELECT c.tipo, c.usuario, c.senha_enc, c.observacoes, e.tipo eq_tipo, e.marca, "
+            "e.modelo, e.hostname, e.patrimonio, e.responsavel, un.nome unidade "
+            "FROM credenciais_pc c JOIN equipamentos e ON e.id = c.equipamento_id "
+            "JOIN unidades un ON un.id = e.unidade_id WHERE " + filtro +
+            " ORDER BY un.nome, e.hostname COLLATE NOCASE, c.tipo", params).fetchall()
+        grupos = {}
+        for i in itens:
+            equip = " ".join(x for x in (i["eq_tipo"], i["marca"], i["modelo"]) if x)
+            grupos.setdefault(i["unidade"], []).append(
+                [i["hostname"] or "—", equip, i["patrimonio"] or "", i["responsavel"] or "",
+                 i["tipo"], i["usuario"] or "", cripto.decifrar(dek, i["senha_enc"], "pc"),
+                 i["observacoes"] or ""])
+        return (["Hostname", "Equipamento", "Patrimônio", "Responsável", "Credencial",
+                 "Usuário", "Senha", "Observações"], list(grupos.items()))
+    return exportar_senhas.confirmar_e_gerar("pc", "Senhas dos computadores", montar)
