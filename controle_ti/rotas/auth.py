@@ -7,7 +7,7 @@ from . import txt
 
 bp = Blueprint("auth", __name__)
 
-UNIDADES_PADRAO = ["Del Castilho (Matriz)", "Caxias", "Barra"]
+UNIDADES_PADRAO = ["Del Castilho (Matriz)", "Caxias", "Barra", "Faros"]
 SENHA_MIN = 8
 
 

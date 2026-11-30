@@ -218,6 +218,7 @@ def _editor(t, dados):
         "csrf": seg.csrf_token(),
         "empresa": emp,
         "logo_padrao": url_for("static", filename="logo-termo.jpg"),
+        "logos_unidade": {k: url_for("static", filename=v) for k, v in T.LOGOS_UNIDADE.items()},
         "usuario_nome": g.usuario.nome,
         "unidades": [{"id": u["id"], "nome": u["nome"]} for u in unidades_do_usuario()],
         "equipamentos": equip,
@@ -448,6 +449,11 @@ def empresa():
 # ------------------------------------------------------------ filtros Jinja ---
 MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto",
          "setembro", "outubro", "novembro", "dezembro"]
+
+
+@bp.app_template_global("logo_unidade")
+def logo_unidade(nome):
+    return T.logo_unidade(nome)
 
 
 @bp.app_template_filter("data_extenso")

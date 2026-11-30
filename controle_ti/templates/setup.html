@@ -2,7 +2,7 @@
 {% block titulo %}Instalação{% endblock %}
 {% block form %}
 <h2>Primeiro acesso</h2>
-<p>Crie o administrador do sistema. As unidades Del Castilho (Matriz), Caxias e Barra serão cadastradas automaticamente.</p>
+<p>Crie o administrador do sistema. As unidades Del Castilho (Matriz), Caxias, Barra e Faros serão cadastradas automaticamente.</p>
 {% if erro %}<div class="msg msg-erro">{{ erro }}</div>{% endif %}
 <form method="post">
   <input type="hidden" name="_csrf" value="{{ csrf_token() }}">

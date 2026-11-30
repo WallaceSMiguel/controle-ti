@@ -136,6 +136,41 @@ def test_termo_a_partir_do_equipamento(app):
     assert "Dell Latitude 3420" in html and "VAL-001" in html
 
 
+def test_unidade_faros_usa_logo_propria(app):
+    cli, con, unidades, eid, cid = preparar(app)
+    assert "Faros" in unidades
+    # o editor recebe a logo da Faros para a pré-visualização
+    html = cli.get("/termos/novo").get_data(as_text=True)
+    assert "logo-faros.png" in html
+
+    r = enviar(cli, "/termos/novo", termo_json(unidades["Faros"], eid, cid))
+    faros = r.get_json()["id"] if r.is_json and "id" in r.get_json() else con.execute(
+        "SELECT id FROM termos ORDER BY id DESC LIMIT 1").fetchone()[0]
+    html = cli.get(f"/termos/{faros}/imprimir").get_data(as_text=True)
+    assert "logo-faros.png" in html and "logo-termo.jpg" not in html
+
+    r = enviar(cli, "/termos/novo", termo_json(unidades["Barra"], eid, cid, nome="João Souza"))
+    barra = con.execute("SELECT id FROM termos ORDER BY id DESC LIMIT 1").fetchone()[0]
+    assert barra != faros
+    html = cli.get(f"/termos/{barra}/imprimir").get_data(as_text=True)
+    assert "logo-termo.jpg" in html and "logo-faros.png" not in html
+
+
+def test_migracao_cadastra_faros_uma_vez(app):
+    cli, con, unidades, eid, cid = preparar(app)
+    # sistema já instalado antes da Faros existir
+    con.execute("DELETE FROM unidades WHERE nome = 'Faros'")
+    con.execute("DELETE FROM config WHERE chave = 'migracao_unidade_faros'")
+    con.commit()
+    db.inicializar(app.config["DB_PATH"])
+    assert con.execute("SELECT ativa FROM unidades WHERE nome = 'Faros'").fetchone() == (1,)
+    # renomeada depois, não volta a ser criada
+    con.execute("UPDATE unidades SET nome = 'Faros Contábil' WHERE nome = 'Faros'")
+    con.commit()
+    db.inicializar(app.config["DB_PATH"])
+    assert con.execute("SELECT COUNT(*) FROM unidades WHERE nome LIKE 'Faros%'").fetchone() == (1,)
+
+
 def test_empresa_e_validacoes(app):
     cli, con, unidades, eid, cid = preparar(app)
     r = post(cli, "/termos/empresa", {"empresa": "Empresa Teste LTDA", "cnpj": "00.000.000/0001-00"},

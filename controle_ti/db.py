@@ -203,8 +203,21 @@ def inicializar(caminho: str):
     modo = "DELETE" if os.environ.get("SQLITE_JOURNAL", "").upper() == "DELETE" else "WAL"
     con.execute(f"PRAGMA journal_mode = {modo}")
     con.executescript(SCHEMA)
+    _migrar_unidade_faros(con)
     con.commit()
     con.close()
+
+
+def _migrar_unidade_faros(con: sqlite3.Connection):
+    """Cadastra a unidade Faros uma única vez em sistemas já instalados.
+
+    Instalações novas recebem a Faros no setup, junto com as outras unidades padrão.
+    Se depois ela for renomeada ou desativada, não volta a ser criada."""
+    if con.execute("SELECT 1 FROM config WHERE chave = 'migracao_unidade_faros'").fetchone():
+        return
+    if con.execute("SELECT 1 FROM usuarios LIMIT 1").fetchone():
+        con.execute("INSERT OR IGNORE INTO unidades (nome) VALUES ('Faros')")
+    con.execute("INSERT INTO config (chave, valor) VALUES ('migracao_unidade_faros', '1')")
 
 
 def config_get(chave, padrao=None):
