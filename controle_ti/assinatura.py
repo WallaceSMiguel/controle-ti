@@ -119,6 +119,18 @@ def so_digitos(s) -> str:
     return re.sub(r"\D", "", s or "")
 
 
+def cpf_valido(s) -> bool:
+    """Confere os dígitos verificadores do CPF."""
+    d = so_digitos(s)
+    if len(d) != 11 or d == d[0] * 11:
+        return False
+    for n in (9, 10):
+        soma = sum(int(d[i]) * (n + 1 - i) for i in range(n))
+        if (soma * 10 % 11) % 10 != int(d[n]):
+            return False
+    return True
+
+
 def formatar_cpf(s) -> str:
     d = so_digitos(s)
     return f"{d[:3]}.{d[3:6]}.{d[6:9]}-{d[9:]}" if len(d) == 11 else (s or "")
