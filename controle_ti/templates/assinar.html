@@ -45,8 +45,9 @@
         {% if erros %}<div class="msg msg-erro" role="alert">{% for e in erros %}{{ e }}{% if not loop.last %}<br>{% endif %}{% endfor %}</div>{% endif %}
         <div class="campo"><label for="nome">Nome completo</label>
           <input type="text" id="nome" name="nome" maxlength="150" autocomplete="name" required value="{{ form.nome or t.colaborador }}"></div>
-        <div class="campo"><label for="cpf">CPF{% if cpf_no_termo %} (o mesmo informado no termo){% endif %}</label>
-          <input type="text" id="cpf" name="cpf" maxlength="14" inputmode="numeric" autocomplete="off" required placeholder="000.000.000-00" value="{{ form.cpf or '' }}"></div>
+        <div class="campo"><label for="cpf">Seu CPF</label>
+          <input type="text" id="cpf" name="cpf" maxlength="14" inputmode="numeric" autocomplete="off" required placeholder="000.000.000-00" value="{{ form.cpf or '' }}">
+          <small>O CPF digitado aqui é registrado no termo.</small></div>
 
         {% if exige_codigo %}
         <div class="campo"><label for="codigo">Código de confirmação enviado ao seu e-mail</label>
