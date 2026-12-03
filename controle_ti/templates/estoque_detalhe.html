@@ -126,7 +126,7 @@
         <div><dt>Patrimônio</dt><dd>{{ e.patrimonio or '—' }}</dd></div>
         <div><dt>Número de série</dt><dd>{{ e.numero_serie or '—' }}</dd></div>
         <div><dt>Hostname</dt><dd>{{ e.hostname or '—' }}</dd></div>
-        <div><dt>Responsável</dt><dd>{{ e.responsavel or '—' }}</dd></div>
+        <div><dt>Responsável</dt><dd>{% if e.responsavel %}{{ e.responsavel }}<span class="hw-sub"><a href="{{ url_for('colaboradores.ficha', nome=e.responsavel) }}" target="_blank" rel="noopener">Gerar ficha do colaborador</a></span>{% else %}—{% endif %}</dd></div>
         <div><dt>Setor</dt><dd>{{ e.setor or '—' }}</dd></div>
         <div><dt>Unidade</dt><dd>{{ e.unidade }}</dd></div>
         <div><dt>Data da compra</dt><dd>{{ e.data_compra|databr }}</dd></div>

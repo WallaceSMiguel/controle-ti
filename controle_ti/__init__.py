@@ -85,8 +85,8 @@ def create_app(pasta_dados: str | None = None) -> Flask:
             except OSError:
                 pass
 
-    from .rotas import admin, assinatura, auth, cofre, estoque, painel, termos
-    for bp in (auth.bp, painel.bp, estoque.bp, termos.bp, assinatura.bp, cofre.bp, admin.bp):
+    from .rotas import admin, assinatura, auth, cofre, colaboradores, estoque, painel, termos
+    for bp in (auth.bp, painel.bp, estoque.bp, termos.bp, assinatura.bp, cofre.bp, admin.bp, colaboradores.bp):
         app.register_blueprint(bp)
 
     @app.before_request

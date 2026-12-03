@@ -9,6 +9,7 @@
       {{ t.colaborador }} · {{ tipos.get(t.tipo, t.tipo) }}{% if t.unidade_nome %} · {{ t.unidade_nome }}{% endif %}{% if t.origem == 'importado' %} · importado do sistema de termos{% endif %}</p></div>
   <div class="acoes">
     <a class="btn" href="{{ url_for('termos.imprimir', tid=t.id) }}" target="_blank" rel="noopener">Imprimir / PDF</a>
+    {% if t.colaborador %}<a class="btn" href="{{ url_for('colaboradores.ficha', nome=t.colaborador) }}" target="_blank" rel="noopener">Ficha do colaborador</a>{% endif %}
     {% if tem_senhas and pode_senhas %}<a class="btn" href="{{ url_for('termos.imprimir', tid=t.id, senhas=1) }}" target="_blank" rel="noopener" title="A impressão com senhas fica registrada na auditoria">Imprimir com senhas</a>{% endif %}
     {% if usuario.pode_editar_estoque %}<a class="btn btn-primario" href="{{ url_for('termos.editar', tid=t.id) }}">Editar</a>{% endif %}
   </div>
