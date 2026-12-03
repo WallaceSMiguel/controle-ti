@@ -226,7 +226,7 @@ def _contexto_publico(row, t, **extra):
     ass = A.para_documento(row, t["numero"], t["dados"]) if row["status"] == "assinado" else None
     return dict(t=t, doc=doc, empresa=T.empresa(), row=row, ass=ass, link_ok=A.link_valido(row),
                 exige_codigo=A.exige_codigo(row), email_mascarado=A.mascarar_email(row["email"]),
-                csrf=A.csrf_publico(request.view_args["token"]), cpf_no_termo=bool(A.so_digitos(t["cpf"])),
+                csrf=A.csrf_publico(request.view_args["token"]),
                 **extra)
 
 
@@ -247,12 +247,9 @@ def assinar(token):
         form = {"nome": txt(request.form, "nome", 150), "cpf": txt(request.form, "cpf", 20)}
         if len(form["nome"].split()) < 2:
             erros.append("Informe seu nome completo.")
-        cpf_termo = A.so_digitos(t["cpf"])
         cpf = A.so_digitos(form["cpf"])
-        if len(cpf) != 11:
-            erros.append("Informe o CPF com 11 dígitos.")
-        elif cpf_termo and cpf != cpf_termo:
-            erros.append("O CPF não confere com o CPF do termo.")
+        if not A.cpf_valido(cpf):
+            erros.append("CPF inválido. Confira os números digitados.")
         if request.form.get("aceite") != "1":
             erros.append("Marque a caixa confirmando que leu e concorda com o termo.")
         imagem = A.validar_imagem(request.form.get("imagem", ""))
@@ -263,6 +260,15 @@ def assinar(token):
             if msg:
                 erros.append(msg)
         if not erros:
+            # o CPF digitado pelo colaborador passa a valer no termo (antes do hash da assinatura)
+            cpf_fmt = A.formatar_cpf(cpf)
+            if A.so_digitos(t["dados"].get("cpf")) != cpf:
+                anterior = t["dados"].get("cpf") or ""
+                t["dados"]["cpf"] = cpf_fmt
+                con.execute("UPDATE termos SET cpf = ?, dados = ? WHERE id = ?",
+                            (cpf_fmt, json.dumps(t["dados"], ensure_ascii=False), t["id"]))
+                T.historico(con, t["id"], form["nome"], "CPF informado pelo colaborador na assinatura",
+                            f"{anterior} → {cpf_fmt}" if anterior else cpf_fmt)
             codigo = A.registrar(con, row, t["numero"], t["dados"], form["nome"], cpf, imagem,
                                  A.ip_cliente(request), request.headers.get("User-Agent", ""))
             T.historico(con, t["id"], form["nome"], "assinado eletronicamente",
@@ -308,9 +314,12 @@ def painel_assinatura(t) -> dict:
     con = db.get_db()
     pend = A.link_pendente(con, t["id"])
     token = A.token_do_link(pend) if pend else None
+    assinada = A.ultima_assinatura(con, t["id"])
+    token_ass = A.token_do_link(assinada) if assinada else None
     anexos = con.execute("SELECT * FROM termo_anexos WHERE termo_id = ? ORDER BY id DESC", (t["id"],)).fetchall()
     return {
-        "ass": A.para_documento(A.ultima_assinatura(con, t["id"]), t["numero"], t["dados"]),
+        "ass": A.para_documento(assinada, t["numero"], t["dados"]),
+        "link_assinado": _link_publico(token_ass) if token_ass else None,
         "pendente": pend,
         "link": _link_publico(token) if token else None,
         "email": t["dados"].get("email") or "",

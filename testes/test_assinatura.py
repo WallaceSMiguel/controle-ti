@@ -76,35 +76,41 @@ def test_assinatura_no_sistema_sem_email(app):
 
     base = {"_csrf": tok, "nome": "Maria da Silva", "aceite": "1", "imagem": png_assinatura()}
     # CSRF errado, CPF errado, sem desenho, sem aceite
-    assert pub.post(f"/assinar/{token}", data={**base, "_csrf": "x", "cpf": "12345678900"}).status_code == 400
+    assert pub.post(f"/assinar/{token}", data={**base, "_csrf": "x", "cpf": "52998224725"}).status_code == 400
     html = pub.post(f"/assinar/{token}", data={**base, "cpf": "111.111.111-11"}).get_data(as_text=True)
-    assert "não confere" in html
-    html = pub.post(f"/assinar/{token}", data={**base, "cpf": "12345678900", "imagem": "data:image/png;base64,AAAA"}).get_data(as_text=True)
+    assert "CPF inválido" in html
+    html = pub.post(f"/assinar/{token}", data={**base, "cpf": "52998224725", "imagem": "data:image/png;base64,AAAA"}).get_data(as_text=True)
     assert "Desenhe" in html
-    html = pub.post(f"/assinar/{token}", data={**base, "cpf": "12345678900", "aceite": ""}).get_data(as_text=True)
+    html = pub.post(f"/assinar/{token}", data={**base, "cpf": "52998224725", "aceite": ""}).get_data(as_text=True)
     assert "Marque a caixa" in html
     assert con.execute("SELECT status FROM termo_assinaturas").fetchone()[0] == "pendente"
 
-    r = pub.post(f"/assinar/{token}", data={**base, "cpf": "123.456.789-00"},
+    r = pub.post(f"/assinar/{token}", data={**base, "cpf": "529.982.247-25"},
                  headers={"X-Real-IP": "200.1.2.3", "User-Agent": "Celular de teste"})
     assert r.status_code == 302
     row = con.execute("SELECT * FROM termo_assinaturas").fetchone()
     cols = [c[0] for c in con.execute("SELECT * FROM termo_assinaturas").description]
     row = dict(zip(cols, row))
-    assert row["status"] == "assinado" and row["ip"] == "200.1.2.3" and row["cpf"] == "12345678900"
+    assert row["status"] == "assinado" and row["ip"] == "200.1.2.3" and row["cpf"] == "52998224725"
     assert row["user_agent"] == "Celular de teste" and re.fullmatch(r"[A-Z2-9]{4}-[A-Z2-9]{4}", row["codigo_verificacao"])
     assert len(row["hash_documento"]) == 64 and row["email_confirmado"] == 0
+    # o CPF digitado pelo colaborador passa a valer no termo (antes era 123.456.789-00)
+    cpf_termo, dados_txt = con.execute("SELECT cpf, dados FROM termos WHERE id = ?", (tid,)).fetchone()
+    assert cpf_termo == "529.982.247-25" and '"cpf": "529.982.247-25"' in dados_txt
+    assert "CPF informado pelo colaborador na assinatura" in [
+        h[0] for h in con.execute("SELECT acao FROM termo_historico WHERE termo_id = ?", (tid,))]
 
     # depois de assinar, o link mostra o termo assinado com o comprovante; não aceita nova assinatura
     html = pub.get(f"/assinar/{token}").get_data(as_text=True)
     assert "Termo assinado com sucesso" in html and row["codigo_verificacao"] in html
     assert "Comprovante de assinatura eletrônica" in html and 'name="imagem"' not in html
-    pub.post(f"/assinar/{token}", data={**base, "cpf": "12345678900"})
+    pub.post(f"/assinar/{token}", data={**base, "cpf": "52998224725"})
     assert con.execute("SELECT COUNT(*) FROM termo_assinaturas WHERE status = 'assinado'").fetchone()[0] == 1
 
     # tela do termo, impressão e lista mostram a assinatura
     html = cli.get(f"/termos/{tid}").get_data(as_text=True)
     assert "Assinado por Maria da Silva" in html and row["hash_documento"] in html
+    assert "Ver termo assinado" in html and f"/assinar/{token}" in html
     html = cli.get(f"/termos/{tid}/imprimir").get_data(as_text=True)
     assert 'class="sig assinada"' in html and "data:image/png;base64," in html and "200.1.2.3" in html
     assert "Assinado eletronicamente" in cli.get("/termos").get_data(as_text=True)
@@ -142,7 +148,7 @@ def test_link_expirado_e_cancelado(app):
     assert "não está mais disponível" in html
     with app.app_context():
         tok = A.csrf_publico(token)
-    pub.post(f"/assinar/{token}", data={"_csrf": tok, "nome": "Maria da Silva", "cpf": "12345678900",
+    pub.post(f"/assinar/{token}", data={"_csrf": tok, "nome": "Maria da Silva", "cpf": "52998224725",
                                         "aceite": "1", "imagem": png_assinatura()})
     assert con.execute("SELECT status FROM termo_assinaturas").fetchone()[0] == "pendente"
 
@@ -171,7 +177,7 @@ def test_assinatura_com_codigo_por_email(app, monkeypatch):
     html = pub.get(f"/assinar/{token}").get_data(as_text=True)
     assert 'name="codigo"' in html and "ma•••@val.com" in html
     tok = csrf_publico(html)
-    base = {"_csrf": tok, "nome": "Maria da Silva", "cpf": "12345678900", "aceite": "1", "imagem": png_assinatura()}
+    base = {"_csrf": tok, "nome": "Maria da Silva", "cpf": "52998224725", "aceite": "1", "imagem": png_assinatura()}
 
     # sem pedir código não assina
     html = pub.post(f"/assinar/{token}", data={**base, "codigo": "123456"}).get_data(as_text=True)

@@ -41,6 +41,11 @@
           {% if pa.ass.valida %}
           <div class="ass-status ok"><strong>Assinado por {{ pa.ass.nome }}</strong>
             <span>{{ pa.ass.assinado_em|databr(true) }} · código {{ pa.ass.codigo_verificacao }}{% if pa.ass.email_confirmado %} · e-mail confirmado{% endif %}</span></div>
+          <div class="ass-acoes">
+            <a class="btn btn-peq btn-primario" href="{{ url_for('termos.imprimir', tid=t.id) }}" target="_blank" rel="noopener">Ver termo assinado</a>
+            {% if pa.link_assinado %}<button class="btn btn-peq" type="button" data-copiar-link="{{ pa.link_assinado }}" title="Link que o colaborador usou; mostra a via assinada">Copiar link da via assinada</button>
+            <a class="btn btn-peq" href="https://wa.me/?text={{ ('Segue o termo de responsabilidade ' ~ t.numero ~ ' assinado: ' ~ pa.link_assinado)|urlencode }}" target="_blank" rel="noopener">Enviar via assinada por WhatsApp</a>{% endif %}
+          </div>
           {% else %}
           <div class="ass-status alerta"><strong>Termo alterado depois da assinatura</strong>
             <span>A assinatura de {{ pa.ass.nome }} ({{ pa.ass.assinado_em|databr(true) }}) vale só para a versão anterior. Gere um novo link.</span></div>
