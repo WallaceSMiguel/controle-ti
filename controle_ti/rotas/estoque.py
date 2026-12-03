@@ -3,9 +3,9 @@ import io
 import json
 
 from flask import (Blueprint, Response, abort, flash, g, jsonify, redirect,
-                   render_template, request, url_for)
+                   render_template, request, send_file, url_for)
 
-from .. import cripto, db, exportar_senhas, hardware, msinfo
+from .. import cripto, db, exportar_senhas, fotos, hardware, msinfo
 from .. import seguranca as seg
 from . import data_form, txt
 
@@ -113,7 +113,9 @@ def consulta_lista():
                      "h.sistema_operacional LIKE ? OR h.rede LIKE ?)")
         params += [termo] * 11
     sql = ("SELECT e.*, un.nome unidade, h.processador, h.memoria_gb, h.armazenamento, "
-           "h.sistema_operacional, h.unidades hw_unidades FROM equipamentos e "
+           "h.sistema_operacional, h.unidades hw_unidades, "
+           "(SELECT MIN(f.id) FROM equipamento_fotos f WHERE f.equipamento_id = e.id) foto_id "
+           "FROM equipamentos e "
            "JOIN unidades un ON un.id = e.unidade_id "
            "LEFT JOIN hardware h ON h.equipamento_id = e.id WHERE " + " AND ".join(where) +
            " ORDER BY un.nome, e.tipo, e.patrimonio")
@@ -213,9 +215,11 @@ def equipamento_por_hostname(hostname, ignorar_id=0):
 
 
 def tela_form(dados, hw, erros, novo, avisos=()):
+    atuais = [] if novo or not dados.get("id") else fotos.listar(db.get_db(), dados["id"])
     return render_template("estoque_form.html", e=dados, hw=hw or {}, erros=erros, tipos=TIPOS,
                            status=STATUS, unidades=unidades_do_usuario(), novo=novo, avisos=avisos,
-                           hw_json=json.dumps(hw or {}, ensure_ascii=False))
+                           hw_json=json.dumps(hw or {}, ensure_ascii=False), fotos_atuais=atuais,
+                           max_fotos=fotos.MAX_POR_EQUIPAMENTO)
 
 
 @bp.route("/estoque/novo", methods=["GET", "POST"])
@@ -248,6 +252,7 @@ def novo():
             hardware.salvar(con, eid, hw, g.usuario.nome)
             registrar_mov(con, eid, f"Cadastrado com status “{dados['status']}”"
                           + (f" — {msinfo.resumo_curto(hw)}" if hardware.tem_dados(hw) else ""))
+            gravar_fotos(con, eid)
             con.commit()
             seg.auditar("equipamento_criado", f"#{eid} {dados['tipo']} {dados['modelo']}")
             flash("Equipamento cadastrado.", "ok")
@@ -270,7 +275,65 @@ def detalhe(eid):
                          "JOIN termo_equipamentos te ON te.termo_id = t.id "
                          "WHERE te.equipamento_id = ? ORDER BY t.criado_em DESC", (eid,)).fetchall()
     return render_template("estoque_detalhe.html", e=e, movs=movs, creds=creds,
-                           hw=hardware.carregar(eid), termos=termos)
+                           hw=hardware.carregar(eid), termos=termos, fotos=fotos.listar(con, eid),
+                           max_fotos=fotos.MAX_POR_EQUIPAMENTO)
+
+
+# ------------------------------------------------------------- fotos ---
+def gravar_fotos(con, eid):
+    """Grava as fotos do campo "fotos" (formulário ou ficha) e registra no histórico."""
+    n, erros = fotos.salvar(con, eid, request.files.getlist("fotos"), g.usuario.nome, db.agora())
+    if n:
+        registrar_mov(con, eid, f"{n} foto{'s' if n > 1 else ''} adicionada{'s' if n > 1 else ''}")
+        seg.auditar("equipamento_foto_adicionada", f"#{eid} {n} foto(s)")
+    for erro in erros:
+        flash(erro, "erro")
+    return n
+
+
+@bp.route("/estoque/<int:eid>/fotos", methods=["POST"])
+@seg.requer_editor
+def fotos_enviar(eid):
+    obter_equipamento(eid)
+    con = db.get_db()
+    if not any(a and a.filename for a in request.files.getlist("fotos")):
+        flash("Escolha uma ou mais fotos.", "erro")
+    elif gravar_fotos(con, eid):
+        con.commit()
+        flash("Foto adicionada.", "ok")
+    return redirect(url_for("estoque.detalhe", eid=eid) + "#fotos")
+
+
+@bp.route("/estoque/<int:eid>/fotos/<int:fid>")
+def foto(eid, fid):
+    obter_equipamento(eid)  # valida a unidade do usuário
+    r = db.get_db().execute("SELECT * FROM equipamento_fotos WHERE id = ? AND equipamento_id = ?",
+                            (fid, eid)).fetchone()
+    if not r:
+        abort(404)
+    caminho = fotos.pasta() / r["arquivo"]
+    if not caminho.is_file():
+        abort(404)
+    return send_file(caminho, mimetype=r["tipo_mime"], conditional=True,
+                     download_name=f"equipamento_{eid}_foto_{fid}.{fotos.EXTENSOES[r['tipo_mime']]}")
+
+
+@bp.route("/estoque/<int:eid>/fotos/<int:fid>/excluir", methods=["POST"])
+@seg.requer_editor
+def foto_excluir(eid, fid):
+    obter_equipamento(eid)
+    con = db.get_db()
+    r = con.execute("SELECT * FROM equipamento_fotos WHERE id = ? AND equipamento_id = ?",
+                    (fid, eid)).fetchone()
+    if not r:
+        abort(404)
+    con.execute("DELETE FROM equipamento_fotos WHERE id = ?", (fid,))
+    registrar_mov(con, eid, "Foto removida")
+    con.commit()
+    fotos.apagar_arquivos([r["arquivo"]])
+    seg.auditar("equipamento_foto_removida", f"#{eid} foto {fid}")
+    flash("Foto removida.", "ok")
+    return redirect(url_for("estoque.detalhe", eid=eid) + "#fotos")
 
 
 @bp.route("/estoque/<int:eid>/editar", methods=["GET", "POST"])
@@ -312,6 +375,7 @@ def editar(eid):
             mudancas += hardware.salvar(con, eid, hw, g.usuario.nome)
             if mudancas:
                 registrar_mov(con, eid, "; ".join(mudancas))
+            gravar_fotos(con, eid)
             con.commit()
             seg.auditar("equipamento_editado", f"#{eid} " + "; ".join(mudancas))
             flash("Alterações salvas.", "ok")
@@ -421,8 +485,10 @@ def anotacao(eid):
 def excluir(eid):
     e = obter_equipamento(eid)
     con = db.get_db()
+    arquivos = [r["arquivo"] for r in fotos.listar(con, eid)]
     con.execute("DELETE FROM equipamentos WHERE id = ?", (eid,))
     con.commit()
+    fotos.apagar_arquivos(arquivos)
     seg.auditar("equipamento_excluido",
                 f"#{eid} {e['tipo']} {e['marca'] or ''} {e['modelo'] or ''} "
                 f"série {e['numero_serie'] or '—'}")

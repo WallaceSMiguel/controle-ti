@@ -205,6 +205,8 @@ def inicializar(caminho: str):
     con.executescript(SCHEMA)
     from .assinatura import SCHEMA as SCHEMA_ASSINATURA
     con.executescript(SCHEMA_ASSINATURA)
+    from .fotos import SCHEMA as SCHEMA_FOTOS
+    con.executescript(SCHEMA_FOTOS)
     _migrar_unidade_faros(con)
     con.commit()
     con.close()

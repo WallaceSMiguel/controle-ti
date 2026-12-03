@@ -32,7 +32,10 @@
     <tbody>
     {% for e in itens %}
       <tr data-href="{{ url_for('estoque.detalhe', eid=e.id) }}">
-        <td><strong>{{ e.tipo }}</strong><span class="sub">{{ e.marca or '' }} {{ e.modelo or '' }}</span></td>
+        <td><div class="equip-cel">
+          {% if e.foto_id %}<img class="equip-mini" src="{{ url_for('estoque.foto', eid=e.id, fid=e.foto_id) }}" alt="" loading="lazy">
+          {% else %}<span class="equip-mini sem-foto" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></span>{% endif %}
+          <div><strong>{{ e.tipo }}</strong><span class="sub">{{ e.marca or '' }} {{ e.modelo or '' }}</span></div></div></td>
         <td>{% set cfg = hw_resumo(e) %}{% if cfg %}<span class="config">{{ cfg }}</span><span class="sub">{{ e.sistema_operacional or '' }}</span>{% else %}<span class="sub">—</span>{% endif %}</td>
         <td>{{ e.patrimonio or '—' }}<span class="sub">{{ e.numero_serie or '' }}</span></td>
         <td class="nowrap">{{ e.hostname or '—' }}</td>

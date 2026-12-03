@@ -86,6 +86,40 @@
     </section>
     {% endif %}
 
+    <section class="painel" id="fotos">
+      <div class="painel-cab"><div><h2>Fotos</h2>
+        <p>{{ fotos|length }} foto{{ 's' if fotos|length != 1 }}{% if fotos %} · clique para ampliar{% endif %}</p></div>
+        {% if usuario.pode_editar_estoque and fotos|length < max_fotos %}
+        <form method="post" action="{{ url_for('estoque.fotos_enviar', eid=e.id) }}" enctype="multipart/form-data" data-carregando="Enviando…">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <label class="btn btn-peq"><span data-carregando-btn>Adicionar foto</span>
+            <input type="file" name="fotos" accept="image/jpeg,image/png,image/webp,image/*" multiple class="oculto" data-fotos data-auto="#enviar-fotos"></label>
+          <button type="submit" id="enviar-fotos" class="oculto" tabindex="-1" aria-hidden="true"></button>
+        </form>
+        {% endif %}
+      </div>
+      {% if fotos %}
+      <div class="painel-corpo fotos-grade">
+        {% for f in fotos %}
+        <figure class="foto">
+          <a href="{{ url_for('estoque.foto', eid=e.id, fid=f.id) }}" target="_blank" rel="noopener">
+            <img src="{{ url_for('estoque.foto', eid=e.id, fid=f.id) }}" alt="Foto {{ loop.index }} do equipamento" loading="lazy"></a>
+          <figcaption>{{ f.enviado_em|databr }} · {{ f.enviado_por }}
+            {% if usuario.pode_editar_estoque %}
+            <form method="post" action="{{ url_for('estoque.foto_excluir', eid=e.id, fid=f.id) }}" data-confirmar="Remover esta foto?">
+              <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+              <button class="foto-remover" type="submit" title="Remover foto" aria-label="Remover foto">
+                <svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+            </form>{% endif %}</figcaption>
+        </figure>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="vazio"><strong>Nenhuma foto</strong>
+        {% if usuario.pode_editar_estoque %}Use “Adicionar foto” para registrar o estado do equipamento, a etiqueta de patrimônio ou o número de série.{% endif %}</div>
+      {% endif %}
+    </section>
+
     <section class="painel">
       <div class="painel-cab"><h2>Dados do equipamento</h2></div>
       <div class="painel-corpo"><dl class="ficha">

@@ -20,6 +20,10 @@ Para os outros computadores acessarem, libere a porta **8443** no Firewall do Wi
 
 Para iniciar junto com o Windows: crie um atalho do `iniciar.bat` na pasta `shell:startup`, ou agende pelo Agendador de Tarefas.
 
+## Fotos dos equipamentos
+
+No cadastro (ou na edição) de um equipamento, a seção **Fotos** aceita uma ou mais imagens, tiradas pelo celular ou escolhidas do computador (JPG, PNG ou WebP, até 12 por equipamento). Na ficha do equipamento, o quadro **Fotos** mostra todas (clique para ampliar), com os botões para adicionar e remover; a lista de equipamentos mostra a primeira foto em miniatura. O navegador reduz a foto antes de enviar (lado maior com até 1600 px), então cada uma ocupa poucas centenas de KB. Adicionar ou remover foto entra no histórico do equipamento e na auditoria. As imagens ficam em `dados/fotos_equipamentos` (copie essa pasta junto com os backups).
+
 ## Configuração dos computadores (msinfo32)
 
 O sistema lê o relatório do Windows **Informações do Sistema** (`msinfo32`) e preenche hostname, marca, modelo, processador, memória, discos (com espaço livre), sistema operacional, rede (MAC/IP), vídeo, placa-mãe e BIOS. Aceita `.nfo` (*Arquivo › Salvar*) e `.txt` (*Arquivo › Exportar*), em português ou inglês.

@@ -125,7 +125,10 @@ def create_app(pasta_dados: str | None = None) -> Flask:
         resp.headers["Content-Security-Policy"] = (
             "default-src 'self'; style-src 'self' 'unsafe-inline'; "
             "img-src 'self' data:; frame-ancestors 'none'")
-        if request.endpoint != "static":
+        if request.endpoint == "estoque.foto" and resp.status_code == 200:
+            # cada foto tem endereço próprio e não muda: o navegador pode guardar
+            resp.headers["Cache-Control"] = "private, max-age=2592000, immutable"
+        elif request.endpoint != "static":
             resp.headers["Cache-Control"] = "no-store"
         return resp
 
