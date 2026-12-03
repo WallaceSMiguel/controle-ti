@@ -84,3 +84,21 @@
 .sheet .comprovante dd{margin:0;font-weight:600}
 .sheet .comprovante dd.hash{font-family:ui-monospace,Consolas,monospace;font-size:7pt;word-break:break-all;font-weight:500}
 .sheet .comprovante .base-legal{font-size:7pt;color:var(--muted)}
+/* ficha do colaborador */
+.sheet .ficha .largo{grid-column:1/-1;border-right:0}
+.sheet .resumo-colab{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:2px 0 4px;font-family:Inter,sans-serif}
+.sheet .resumo-colab div{border:1px solid #d9dcdf;border-left:3px solid var(--brand);border-radius:6px;padding:6px 10px;display:grid}
+.sheet .resumo-colab b{font-size:14pt;color:var(--brand-dark);line-height:1.1}
+.sheet .resumo-colab span{font-size:7.5pt;color:var(--muted)}
+.sheet .equip-ficha{display:grid;grid-template-columns:52mm 1fr;gap:12px;border:1px solid #d9dcdf;border-radius:6px;padding:8px;margin:6px 0;break-inside:avoid-page;font-family:Inter,sans-serif}
+.sheet .equip-fotos{display:grid;gap:6px;align-content:start}
+.sheet .equip-fotos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;border:1px solid #e3e5e8}
+.sheet .equip-fotos .sem-foto{aspect-ratio:4/3;display:grid;place-items:center;border:1px dashed #c8ced5;border-radius:4px;color:#9aa0a6;font-size:8pt}
+.sheet .equip-titulo{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:10pt;margin-bottom:4px;color:var(--ink)}
+.sheet .equip-titulo .pill{background:var(--brand-soft);color:var(--brand-dark);border-radius:10px;padding:1px 8px;font-size:7.5pt;font-weight:600;white-space:nowrap}
+.sheet .equip-dados dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0;font-size:8.5pt}
+.sheet .equip-dados dt{color:var(--muted)}
+.sheet .equip-dados dd{margin:0;font-weight:500}
+.sheet table.items td.c,.sheet table.items th.c{text-align:center}
+@media print{.sheet .equip-titulo .pill,.sheet .resumo-colab div{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.sheet.ficha-colab .ficha>div,.sheet.ficha-colab .ficha>div:nth-child(2n),.sheet.ficha-colab .ficha>div:nth-last-child(-n+2){border-right:1px solid #eceef0;border-bottom:1px solid #eceef0;margin:0 -1px -1px 0}

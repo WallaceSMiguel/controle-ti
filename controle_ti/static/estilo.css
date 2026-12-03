@@ -454,3 +454,30 @@ details.restaurar[open] summary { border-color: var(--erro); color: var(--erro);
   .assinar-topo, .assinar-aviso { display: none !important; }
   .assinar-corpo { padding: 0; max-width: none; }
 }
+
+/* ------------------------------------------------------------ fotos dos equipamentos */
+.fotos-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.fotos-grade:empty { display: none; }
+.fotos-peq { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.fotos-peq + .fotos-envio { margin-top: 0; }
+.fotos-envio + .fotos-peq { margin: 12px 0 0; }
+.foto { display: block; margin: 0; min-width: 0; }
+.foto img, .foto > a { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; border: 1px solid var(--linha); background: #F4F5F7; }
+.foto > a { border: 0; overflow: hidden; }
+.foto > a:hover img { border-color: var(--laranja); box-shadow: 0 0 0 2px var(--laranja-claro); }
+.foto figcaption { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 4px; font-size: .76rem; color: var(--texto-2); }
+.foto figcaption form { margin: 0; }
+.foto-remover { display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 1px solid transparent; border-radius: 6px; background: none; cursor: pointer; }
+.foto-remover svg { width: 16px; height: 16px; stroke: var(--texto-2); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.foto-remover:hover { background: var(--erro-claro); border-color: #F2C3BD; }
+.foto-remover:hover svg { stroke: var(--erro); }
+.fotos-envio { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1.5px dashed var(--linha-forte); border-radius: var(--raio); background: #FFF8F4; cursor: pointer; flex-wrap: wrap; }
+.fotos-envio:hover { border-color: var(--laranja); }
+.fotos-envio > svg { flex: none; width: 34px; height: 34px; padding: 6px; border-radius: 9px; background: var(--laranja); stroke: #fff; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.fotos-envio span { flex: 1 1 220px; display: grid; gap: 2px; }
+.fotos-envio small { color: var(--texto-2); font-size: .82rem; }
+.fotos-envio input[type=file] { font: inherit; font-size: .85rem; max-width: 260px; }
+.equip-cel { display: flex; align-items: center; gap: 10px; }
+.equip-mini { flex: none; width: 40px; height: 40px; border-radius: 7px; object-fit: cover; border: 1px solid var(--linha); background: #F4F5F7; }
+.equip-mini.sem-foto { display: grid; place-items: center; }
+.equip-mini.sem-foto svg { width: 18px; height: 18px; stroke: var(--aco); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }

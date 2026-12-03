@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf" content="{{ csrf_token() }}">
+  <title>Ficha - {{ f.nome }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='termo.css') }}">
+</head>
+<body class="pagina-impressao" data-timeout="{{ timeout_min }}">
+{%- set logo_un = logo_unidade(f.unidade) -%}
+{%- set logo = url_for('static', filename=logo_un) if logo_un else (empresa.logo or url_for('static', filename='logo-termo.jpg')) -%}
+{%- set P = f.pessoais -%}
+  <div class="barra-impressao">
+    <span class="aviso">A ficha não traz senhas. Para imprimir só alguns blocos, use as opções de impressão do navegador.</span>
+    <button class="btn btn-primario" type="button" data-imprimir>Imprimir / salvar PDF</button>
+  </div>
+  <article class="sheet ficha-colab {{ tema_unidade(f.unidade) }}">
+    <header class="doc-head">
+      <img src="{{ logo }}" alt="Logo">
+      <div class="meta"><b>{{ empresa.empresa }}</b><br>CNPJ {{ empresa.cnpj }}{% if f.unidade %}<br>Unidade <b>{{ f.unidade }}</b>{% endif %}<br>
+        <span class="doc-num">Gerada em {{ agora|databr(true) }}</span></div>
+    </header>
+    <h1 class="doc-title">FICHA DO COLABORADOR</h1>
+    <p class="doc-sub">Equipamentos, acessos e termos de responsabilidade registrados no Controle de TI</p>
+
+    <section class="clause">
+      <h3>1. Dados do colaborador</h3>
+      <div class="ficha">
+        <div class="largo"><span>Nome</span><b>{{ f.nome }}</b></div>
+        <div><span>CPF</span><b>{{ P.cpf or '—' }}</b></div>
+        <div><span>RG</span><b>{{ P.rg or '—' }}</b></div>
+        <div><span>Cargo</span><b>{{ P.cargo or '—' }}</b></div>
+        <div><span>Setor</span><b>{{ P.setor or '—' }}</b></div>
+        <div><span>Unidade</span><b>{{ f.unidade or '—' }}</b></div>
+        <div><span>E-mail</span><b>{{ P.email or '—' }}</b></div>
+        {% if P.endereco %}<div class="largo"><span>Endereço</span><b>{{ P.endereco }}</b></div>{% endif %}
+      </div>
+      <div class="resumo-colab">
+        <div><b>{{ f.equipamentos|length }}</b><span>equipamento{{ 's' if f.equipamentos|length != 1 }}</span></div>
+        <div><b>{{ f.acessos|length }}</b><span>acesso{{ 's' if f.acessos|length != 1 }}</span></div>
+        <div><b>{{ f.termos|selectattr('status', 'equalto', 'ativo')|list|length }}</b><span>termo(s) ativo(s)</span></div>
+        <div><b>{{ f.termos|length }}</b><span>termo(s) no total</span></div>
+      </div>
+    </section>
+
+    <section class="clause">
+      <h3>2. Equipamentos sob responsabilidade</h3>
+      {% for e in f.equipamentos %}
+      <div class="equip-ficha">
+        <div class="equip-fotos">
+          {% if e.fotos %}{% for fid in e.fotos[:2] %}<img src="{{ url_for('estoque.foto', eid=e.id, fid=fid) }}" alt="Foto do equipamento">{% endfor %}
+          {% else %}<div class="sem-foto">Sem foto</div>{% endif %}
+        </div>
+        <div class="equip-dados">
+          <div class="equip-titulo"><b>{{ e.tipo }} {{ e.marca or '' }} {{ e.modelo or '' }}</b><span class="pill">{{ e.status }}</span></div>
+          <dl>
+            <dt>Patrimônio</dt><dd>{{ e.patrimonio or '—' }}</dd>
+            <dt>Nº de série</dt><dd>{{ e.numero_serie or '—' }}</dd>
+            <dt>Hostname</dt><dd>{{ e.hostname or '—' }}</dd>
+            <dt>Unidade</dt><dd>{{ e.unidade }}</dd>
+            {% set cfg = hw_resumo(e) %}{% if cfg %}<dt>Configuração</dt><dd>{{ cfg }}{% if e.sistema_operacional %} · {{ e.sistema_operacional }}{% endif %}</dd>{% endif %}
+            {% if e.especificacoes %}<dt>Acessórios</dt><dd>{{ e.especificacoes }}</dd>{% endif %}
+            <dt>Termo</dt><dd>{{ e.termos|join(', ') or 'Sem termo ativo' }}</dd>
+          </dl>
+        </div>
+      </div>
+      {% else %}
+      <p class="note">Nenhum equipamento sob responsabilidade deste colaborador.</p>
+      {% endfor %}
+    </section>
+
+    <section class="clause">
+      <h3>3. Acessos a sistemas</h3>
+      {% if f.acessos %}
+      <table class="items"><thead><tr><th style="width:28px">Nº</th><th>Sistema / Serviço</th><th>Usuário / Login</th><th>Detalhe</th><th style="width:16%">Termo</th></tr></thead><tbody>
+        {% for a in f.acessos %}<tr><td class="c">{{ loop.index }}</td><td><b>{{ a.sistema }}</b></td><td>{{ a.usuario }}</td><td>{{ a.detalhe }}</td><td>{{ a.termo }}</td></tr>{% endfor %}
+      </tbody></table>
+      <p class="note">As senhas não aparecem na ficha. Elas ficam criptografadas no termo e no cofre.</p>
+      {% else %}<p class="note">Nenhum acesso registrado em termos ativos.</p>{% endif %}
+    </section>
+
+    <section class="clause">
+      <h3>4. Termos de responsabilidade</h3>
+      {% if f.termos %}
+      <table class="items"><thead><tr><th>Número</th><th>Tipo</th><th>Emissão</th><th>Situação</th><th class="c">Itens</th><th class="c">Acessos</th></tr></thead><tbody>
+        {% for t in f.termos %}<tr><td><b>{{ t.numero }}</b></td><td>{{ tipos_termo.get(t.tipo, t.tipo) }}</td><td>{{ t.criado_em|databr }}</td>
+          <td>{{ status_termo[t.status] }}{% if t.devolvido_em %} em {{ t.devolvido_em|databr }}{% endif %}</td>
+          <td class="c">{{ (t.dados.itens or [])|length }}</td><td class="c">{{ (t.dados.acessos or [])|length }}</td></tr>{% endfor %}
+      </tbody></table>
+      {% else %}<p class="note">Nenhum termo emitido para este colaborador.</p>{% endif %}
+    </section>
+
+    <div class="sig-wrap">
+      <div class="place-date">{{ empresa.local }}, ____ de ______________ de ______.</div>
+      <div class="sigs">
+        <div class="sig"><div class="line">{{ f.nome }}</div><div class="role">Colaborador</div></div>
+        <div class="sig"><div class="line">{{ usuario.nome }}</div><div class="role">Tecnologia da Informação</div></div>
+      </div>
+    </div>
+    <footer class="doc-foot"><span>Ficha do colaborador · {{ f.nome }}</span><span>Controle de TI · {{ agora|databr(true) }}</span></footer>
+  </article>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

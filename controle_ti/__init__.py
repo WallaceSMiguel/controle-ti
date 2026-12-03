@@ -85,8 +85,8 @@ def create_app(pasta_dados: str | None = None) -> Flask:
             except OSError:
                 pass
 
-    from .rotas import admin, assinatura, auth, cofre, estoque, painel, termos
-    for bp in (auth.bp, painel.bp, estoque.bp, termos.bp, assinatura.bp, cofre.bp, admin.bp):
+    from .rotas import admin, assinatura, auth, cofre, colaboradores, estoque, painel, termos
+    for bp in (auth.bp, painel.bp, estoque.bp, termos.bp, assinatura.bp, cofre.bp, admin.bp, colaboradores.bp):
         app.register_blueprint(bp)
 
     @app.before_request
@@ -125,7 +125,10 @@ def create_app(pasta_dados: str | None = None) -> Flask:
         resp.headers["Content-Security-Policy"] = (
             "default-src 'self'; style-src 'self' 'unsafe-inline'; "
             "img-src 'self' data:; frame-ancestors 'none'")
-        if request.endpoint != "static":
+        if request.endpoint == "estoque.foto" and resp.status_code == 200:
+            # cada foto tem endereço próprio e não muda: o navegador pode guardar
+            resp.headers["Cache-Control"] = "private, max-age=2592000, immutable"
+        elif request.endpoint != "static":
             resp.headers["Cache-Control"] = "no-store"
         return resp
 

@@ -136,7 +136,7 @@
   }
 
   // ---------- escolher o arquivo do msinfo32 já faz a leitura
-  document.querySelectorAll("input[type=file][data-auto]").forEach((inp) =>
+  document.querySelectorAll("input[type=file][data-auto]:not([data-fotos])").forEach((inp) =>
     inp.addEventListener("change", () => {
       if (!inp.files.length) return;
       const alvo = document.querySelector(inp.dataset.auto);
@@ -147,6 +147,58 @@
     f.addEventListener("submit", () => {
       const b = f.querySelector("[data-carregando-btn]");
       if (b) { b.textContent = f.dataset.carregando; b.setAttribute("aria-busy", "true"); }
+    }));
+
+  // ---------- fotos dos equipamentos: reduz no navegador antes de enviar
+  // (lado maior com até 1600 px, JPEG). Se o navegador não conseguir ler a
+  // imagem, o arquivo original segue como está e o servidor confere.
+  const FOTO_LADO = 1600;
+  async function reduzirFoto(arq) {
+    if (!/^image\//.test(arq.type) || !window.createImageBitmap || !window.DataTransfer) return arq;
+    try {
+      const bmp = await createImageBitmap(arq, { imageOrientation: "from-image" });
+      const esc = Math.min(1, FOTO_LADO / Math.max(bmp.width, bmp.height));
+      if (esc === 1 && arq.size < 600 * 1024 && /jpeg|png|webp/.test(arq.type)) return arq;
+      const cv = document.createElement("canvas");
+      cv.width = Math.round(bmp.width * esc);
+      cv.height = Math.round(bmp.height * esc);
+      const ctx = cv.getContext("2d");
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.drawImage(bmp, 0, 0, cv.width, cv.height);
+      const blob = await new Promise((ok) => cv.toBlob(ok, "image/jpeg", 0.85));
+      if (!blob || blob.size >= arq.size) return arq;
+      return new File([blob], arq.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" });
+    } catch (e) { return arq; }
+  }
+  document.querySelectorAll("input[type=file][data-fotos]").forEach((inp) =>
+    inp.addEventListener("change", async () => {
+      if (!inp.files.length) return;
+      const botoes = inp.form.querySelectorAll("button[type=submit]");
+      botoes.forEach((b) => (b.disabled = true));
+      try {
+        const reduzidas = await Promise.all([...inp.files].map(reduzirFoto));
+        if (window.DataTransfer) {
+          const dt = new DataTransfer();
+          reduzidas.forEach((f) => dt.items.add(f));
+          inp.files = dt.files;
+        }
+        const previa = inp.dataset.fotos && document.querySelector(inp.dataset.fotos);
+        if (previa) {
+          previa.replaceChildren(...reduzidas.map((f) => {
+            const img = document.createElement("img");
+            img.alt = f.name;
+            const leitor = new FileReader();  // data: URL (a política de segurança não aceita blob:)
+            leitor.onload = () => { img.src = leitor.result; };
+            leitor.readAsDataURL(f);
+            const box = document.createElement("span"); box.className = "foto"; box.appendChild(img);
+            return box;
+          }));
+        }
+      } finally { botoes.forEach((b) => (b.disabled = false)); }
+      const alvo = inp.dataset.auto && document.querySelector(inp.dataset.auto);
+      if (alvo) {
+        if (inp.form.requestSubmit) inp.form.requestSubmit(alvo); else alvo.click();
+      }
     }));
 
   // ---------- termos de responsabilidade

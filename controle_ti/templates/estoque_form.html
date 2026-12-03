@@ -82,6 +82,22 @@
         <textarea id="especificacoes" name="especificacoes" placeholder="Monitor extra, leitor de certificado, acessórios…">{{ e.especificacoes or '' }}</textarea></div>
     </div>
   </div>
+  <div class="secao-form" id="fotos"><h3>Fotos</h3>
+    {% if fotos_atuais %}
+    <div class="fotos-grade fotos-peq">
+      {% for f in fotos_atuais %}<a class="foto" href="{{ url_for('estoque.foto', eid=e.id, fid=f.id) }}" target="_blank" rel="noopener">
+        <img src="{{ url_for('estoque.foto', eid=e.id, fid=f.id) }}" alt="Foto {{ loop.index }} do equipamento" loading="lazy"></a>{% endfor %}
+    </div>
+    {% endif %}
+    <label class="fotos-envio">
+      <svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>
+      <span><strong>{{ 'Adicionar mais fotos' if fotos_atuais else 'Adicionar fotos do equipamento' }}</strong>
+        <small>Tire pelo celular ou escolha arquivos (JPG, PNG ou WebP). Até {{ max_fotos }} fotos por equipamento.{% if fotos_atuais %} Para remover uma foto, use a ficha do equipamento.{% endif %}</small></span>
+      <input type="file" name="fotos" accept="image/jpeg,image/png,image/webp,image/*" multiple data-fotos="#fotos-previa">
+    </label>
+    <div class="fotos-grade fotos-peq" id="fotos-previa"></div>
+  </div>
+
   <div class="secao-form"><h3>Compra e garantia</h3>
     <div class="campos">
       <div class="campo"><label for="data_compra">Data da compra</label><input type="date" id="data_compra" name="data_compra" value="{{ e.data_compra or '' }}"></div>
