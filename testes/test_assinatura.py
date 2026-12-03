@@ -105,6 +105,7 @@ def test_assinatura_no_sistema_sem_email(app):
     # tela do termo, impressão e lista mostram a assinatura
     html = cli.get(f"/termos/{tid}").get_data(as_text=True)
     assert "Assinado por Maria da Silva" in html and row["hash_documento"] in html
+    assert "Ver termo assinado" in html and f"/assinar/{token}" in html
     html = cli.get(f"/termos/{tid}/imprimir").get_data(as_text=True)
     assert 'class="sig assinada"' in html and "data:image/png;base64," in html and "200.1.2.3" in html
     assert "Assinado eletronicamente" in cli.get("/termos").get_data(as_text=True)
